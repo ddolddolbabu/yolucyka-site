@@ -328,14 +328,14 @@ function ensureStyles() {
     
     .card.reveal.show{opacity:1;transform:none}
     .product-empty{padding:30px;text-align:center;color:#666}
-    .order-dialog{border:0;border-radius:22px;padding:0;width:min(92vw,460px);box-shadow:0 24px 80px #0004}
+    .order-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;border:0;border-radius:22px;padding:0;width:min(94vw,520px);max-width:calc(100vw - 24px);max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px #0004}
     .order-dialog::backdrop{background:#10101899;backdrop-filter:blur(4px)}
-    .order-inner{padding:28px;font-family:"Noto Sans KR",sans-serif}
-    .order-inner h3{margin:0 0 8px;font-size:22px}
+    .order-inner{padding:32px;font-family:"Noto Sans KR",sans-serif}
+    .order-inner h3{margin:0 0 8px;font-size:23px}
     .order-inner p{color:#666;line-height:1.6}
-    .order-payment-info{display:flex;flex-direction:column;gap:7px;margin:18px 0 20px;padding:15px 16px;border:1px solid #e5e2f5;border-radius:13px;background:#f7f5ff}
-    .order-payment-info span{font-size:12px;font-weight:700;color:#666}
-    .order-payment-info strong{font-size:22px;letter-spacing:.04em;color:#19152d}
+    .order-payment-info{display:flex;flex-direction:column;gap:8px;margin:20px 0 22px;padding:18px 20px;border:1px solid #b9d6ff;border-radius:14px;background:#eff6ff}
+    .order-payment-info span{font-size:13px;font-weight:800;color:#2563eb}
+    .order-payment-info strong{font-size:25px;letter-spacing:.04em;color:#1769e0}
     .order-inner label{display:block;font-size:14px;font-weight:700;margin:18px 0 7px}
     .order-inner input{box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #ddd;border-radius:10px;font:inherit}
     .order-actions{display:flex;gap:10px;margin-top:22px}
@@ -495,6 +495,7 @@ function openOrderDialog(product) {
   d.showModal();
 }
 const statusText = { pending: '입금 확인 대기', approved: '승인 완료', rejected: '반려됨' };
+let ordersRenderVersion = 0;
 async function renderOrders() {
   let panel = $('my-orders');
   if (!panel) {
@@ -502,21 +503,33 @@ async function renderOrders() {
     panel.id = 'my-orders';
     grid?.parentElement?.append(panel);
   }
-  panel.replaceChildren();
-  if (!currentUser) return;
-  panel.append(make('h3', '', '내 신청 내역'));
-  const [{ data, error }, { data: entitlements, error: entitlementError }] = await Promise.all([myOrders(), myEntitlements()]);
-  if (error || entitlementError) {
-    console.error('[orders]', error);
-    panel.append(make('p', '', '신청 내역을 불러오지 못했습니다.'));
+
+  const renderVersion = ++ordersRenderVersion;
+  if (!currentUser) {
+    panel.replaceChildren();
     return;
   }
+
+  const [{ data, error }, { data: entitlements, error: entitlementError }] = await Promise.all([myOrders(), myEntitlements()]);
+  // 여러 인증/상품 갱신이 겹쳐도 가장 마지막 요청만 화면에 반영합니다.
+  if (renderVersion !== ordersRenderVersion || !currentUser || panel !== $('my-orders')) return;
+
+  const heading = make('h3', '', '내 신청 내역');
+  if (error || entitlementError) {
+    console.error('[orders]', error || entitlementError);
+    panel.replaceChildren(heading, make('p', '', '신청 내역을 불러오지 못했습니다.'));
+    return;
+  }
+
   const names = new Map(products.map(p => [p.id, p.name]));
   const entitlementByProduct = new Map((entitlements || []).map(item => [item.product_id, item]));
-  if (!data?.length) {
-    panel.append(make('p', '', '아직 신청한 자료가 없습니다.'));
+  const uniqueOrders = [...new Map((data || []).map(order => [order.id, order])).values()];
+  const rows = document.createDocumentFragment();
+
+  if (!uniqueOrders.length) {
+    rows.append(make('p', '', '아직 신청한 자료가 없습니다.'));
   } else {
-    for (const order of data) {
+    for (const order of uniqueOrders) {
       const row = make('div', 'order-row');
       const left = make('div');
       left.append(make('strong', '', names.get(order.product_id) || '학습 자료'));
@@ -538,9 +551,11 @@ async function renderOrders() {
         right.append(download);
       }
       row.append(left, right);
-      panel.append(row);
+      rows.append(row);
     }
   }
+
+  panel.replaceChildren(heading, rows);
 }
 
 function renderAdminUpload(section) {
