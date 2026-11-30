@@ -130,7 +130,8 @@ function ensureStyles() {
     .subject-product-list{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
     .subject-product-list .product-card{min-height:190px}
     @media(max-width:700px){.subject-product-list{grid-template-columns:1fr}}
-    \n    .card.reveal.show{opacity:1;transform:none}
+    
+    .card.reveal.show{opacity:1;transform:none}
     .product-empty{padding:30px;text-align:center;color:#666}
     .order-dialog{border:0;border-radius:22px;padding:0;width:min(92vw,460px);box-shadow:0 24px 80px #0004}
     .order-dialog::backdrop{background:#10101899;backdrop-filter:blur(4px)}
@@ -316,7 +317,7 @@ function renderAdminUpload(section) {
         option.textContent = subject;
         subjectSelect.append(option);
       }
-      subjectSelect.value = inferSubject(file.name.replace(/\\.pdf$/i, ''));
+      subjectSelect.value = inferSubject(file.name.replace(/\.pdf$/i, ''));
       subjectLabel.append(subjectSelect);
       nameInput.addEventListener('input', () => {
         if (!subjectSelect.dataset.manual) {
@@ -355,7 +356,8 @@ function renderAdminUpload(section) {
       const name = details.querySelector('[data-product-name="' + index + '"]')?.value.trim() || '';
       const rawPrice = details.querySelector('[data-product-price="' + index + '"]')?.value ?? '';
       const description = details.querySelector('[data-product-description="' + index + '"]')?.value.trim() || '';
-      const subject = details.querySelector('[data-product-subject=\"' + index + '\"]')?.value || inferSubject(name);\n      return { name, subject, price: rawPrice === '' ? NaN : Number(rawPrice), description };
+      const subject = details.querySelector('[data-product-subject=\"' + index + '\"]')?.value || inferSubject(name);
+      return { name, subject, price: rawPrice === '' ? NaN : Number(rawPrice), description };
     });
     if (metadata.some(item => !item.name || !SUBJECTS.includes(item.subject) && item.subject !== '미분류' || !Number.isSafeInteger(item.price) || item.price < 0 || item.price > 10000000)) {
       return toast('각 PDF의 상품명, 과목, 0원 이상의 정수 가격을 확인해 주세요.');
@@ -456,7 +458,8 @@ async function renderAdminOrders(panel) {
     // 일반 사용자는 관리자 목록을 볼 수 없음
     return;
   }
-  const orders = data?.orders || [];\n  await renderAdminProducts(section);
+  const orders = data?.orders || [];
+  await renderAdminProducts(section);
   if (!orders.length) section.append(make('p', '', '대기 중인 주문이 없습니다.'));
   for (const order of orders) {
     const row = make('div', 'admin-row');
