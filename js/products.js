@@ -27,14 +27,15 @@ function make(tag, className, text) {
 const SUBJECTS = ['국어', '사회', '과학', '한국사', '정보'];
 const SUBJECT_COLORS = { 국어: '#FF8A00', 사회: '#1FA24A', 과학: '#1747FF', 한국사: '#8B5A2B', 정보: '#111111' };
 let currentSubject = null;
+function getSubject(product) { return product.subject && product.subject !== '미분류' ? product.subject : inferSubject(product.name); }
 
 function inferSubject(value) {
   const text = String(value || '').replace(/\s+/g, '').toLowerCase();
-  if (/(한국사|근현대사|조선사|고려사|삼국사)/.test(text)) return '한국사';
-  if (/(통합사회|사회|정치|경제|윤리|지리|법과정치)/.test(text)) return '사회';
-  if (/(통합과학|과학|물리|화학|생명과학|생명|지구과학)/.test(text)) return '과학';
-  if (/(국어|문학|독서|언어와매체|화법과작문|문법|현대시|고전문학)/.test(text)) return '국어';
-  if (/(정보|프로그래밍|코딩|파이썬|컴퓨터)/.test(text)) return '정보';
+  if (/(한국사|근현대사|조선사|고려사|삼국사|koreanhistory|history)/.test(text)) return '한국사';
+  if (/(통합사회|사회|정치|경제|윤리|지리|법과정치|society|socialstudies)/.test(text)) return '사회';
+  if (/(통합과학|과학|물리|화학|생명과학|생명|지구과학|science|physics|chemistry|biology|earthscience)/.test(text)) return '과학';
+  if (/(국어|문학|독서|언어와매체|화법과작문|문법|현대시|고전문학|korean|language)/.test(text)) return '국어';
+  if (/(정보|프로그래밍|코딩|파이썬|컴퓨터|computer|informatics|programming)/.test(text)) return '정보';
   return '미분류';
 }
 function subjectIcon(subject) {
@@ -68,7 +69,7 @@ function productCard(product) {
   button.type = 'button';
   button.addEventListener('click', () => openOrderDialog(product));
   info.append(button);
-  card.append(info, subjectIcon(product.subject || inferSubject(product.name)));
+  card.append(info, subjectIcon(getSubject(product)));
   return card;
 }
 function renderSubjectDetail() {
