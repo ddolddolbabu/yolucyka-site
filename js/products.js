@@ -74,7 +74,7 @@ function productCard(product) {
 }
 function renderSubjectDetail() {
   const subject = currentSubject;
-  const items = products.filter(product => (product.subject || inferSubject(product.name)) === subject);
+  const items = products.filter(product => (getSubject(product)) === subject);
   const top = make('div', 'subject-detail-head');
   const back = make('button', 'subject-back', '← 과목 목록');
   back.type = 'button';
@@ -99,7 +99,7 @@ function renderProducts() {
     return;
   }
   for (const subject of SUBJECTS) {
-    const count = products.filter(product => (product.subject || inferSubject(product.name)) === subject).length;
+    const count = products.filter(product => (getSubject(product)) === subject).length;
     const card = make('article', 'card reveal subject-card');
     const info = make('div', 'ct');
     info.append(make('h3', '', subject));
@@ -111,7 +111,7 @@ function renderProducts() {
     card.append(info, subjectIcon(subject));
     grid.append(card);
   }
-  const unclassified = products.filter(product => (product.subject || inferSubject(product.name)) === '미분류');
+  const unclassified = products.filter(product => (getSubject(product)) === '미분류');
   if (unclassified.length) {
     const note = make('p', 'product-empty', '과목이 지정되지 않은 자료가 ' + unclassified.length + '개 있습니다. 관리자에게 문의해 주세요.');
     note.style.gridColumn = '1 / -1';
@@ -415,7 +415,7 @@ async function renderAdminProducts(section) {
     const row = make('div', 'admin-product-row');
     const label = make('div');
     label.append(make('strong', '', product.name));
-    label.append(make('small', '', (product.subject || '미분류') + ' · ' + won(product.price) + ' · ' + (product.is_active ? '판매 중' : '판매 중지')));
+    label.append(make('small', '', getSubject(product) + ' · ' + won(product.price) + ' · ' + (product.is_active ? '판매 중' : '판매 중지')));
     const actions = make('div', 'admin-product-actions');
     const toggle = make('button', '', product.is_active ? '판매 중지' : '판매 재개');
     toggle.type = 'button';
