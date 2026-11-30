@@ -193,6 +193,7 @@ function openHelpDialog() {
         button.tabIndex = selected ? 0 : -1;
         button.classList.toggle('active', selected);
       }
+      content.setAttribute('aria-labelledby', 'help-tab-' + selectedId);
       content.replaceChildren();
       const selectedTab = helpData.find(tab => tab.id === selectedId);
       for (const section of selectedTab.sections) {
