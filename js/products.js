@@ -24,43 +24,97 @@ function make(tag, className, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
-function iconFor(name) {
+const SUBJECTS = ['국어', '사회', '과학', '한국사', '정보'];
+const SUBJECT_COLORS = { 국어: '#FF8A00', 사회: '#1FA24A', 과학: '#1747FF', 한국사: '#8B5A2B', 정보: '#111111' };
+let currentSubject = null;
+
+function inferSubject(value) {
+  const text = String(value || '').replace(/\\s+/g, '').toLowerCase();
+  if (/(한국사|근현대사|조선사|고려사|삼국사)/.test(text)) return '한국사';
+  if (/(통합사회|사회|정치|경제|윤리|지리|법과정치)/.test(text)) return '사회';
+  if (/(통합과학|과학|물리|화학|생명과학|생명|지구과학)/.test(text)) return '과학';
+  if (/(국어|문학|독서|언어와매체|화법과작문|문법|현대시|고전문학)/.test(text)) return '국어';
+  if (/(정보|프로그래밍|코딩|파이썬|컴퓨터)/.test(text)) return '정보';
+  return '미분류';
+}
+function subjectIcon(subject) {
+  const color = SUBJECT_COLORS[subject] || '#6D5BFF';
   const wrap = make('div', 'ic');
   const circle = document.createElement('i');
-  circle.style.background = '#6D5BFF';
+  circle.style.background = color;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 200 200');
-  svg.style.stroke = '#6D5BFF';
+  svg.style.stroke = color;
+  const paths = {
+    국어: 'M20 50Q70 30 100 55Q130 30 180 50V160Q130 140 100 165Q70 140 20 160Z M100 55V165M40 80Q65 72 85 85M40 105Q65 97 85 110M115 85Q135 72 160 80M115 110Q135 97 160 105',
+    사회: 'M100 28A72 72 0 1 0 100 172A72 72 0 1 0 100 28M100 28C60 65 60 135 100 172M100 28C140 65 140 135 100 172M28 100H172',
+    과학: 'M78 22H122M90 22V80L40 158Q34 176 54 176H146Q166 176 160 158L110 80V22M60 130H140',
+    한국사: 'M15 88Q70 84 100 36Q130 84 185 88M30 100H170M48 100V162M152 100V162M48 162H152M18 174H182M88 162V122H112V162',
+    정보: 'M18 30H182V142H18Z M100 142V172M64 174H136M72 70L46 86L72 102M128 70L154 86L128 102M108 64L92 108'
+  };
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', 'M42 24H158V176H42Z M65 62H135 M65 92H135 M65 122H115 M65 150H125');
+  path.setAttribute('d', paths[subject] || paths.정보);
   svg.append(path);
   wrap.append(circle, svg);
   return wrap;
 }
+function productCard(product) {
+  const card = make('article', 'card reveal product-card');
+  const info = make('div', 'ct');
+  info.append(make('h3', '', product.name));
+  info.append(make('p', '', product.description || 'PDF 학습 자료'));
+  info.append(make('p', 'product-price', won(product.price)));
+  const button = make('button', 'dl', currentUser ? '구매 신청' : '로그인 후 신청');
+  button.type = 'button';
+  button.addEventListener('click', () => openOrderDialog(product));
+  info.append(button);
+  card.append(info, subjectIcon(product.subject || inferSubject(product.name)));
+  return card;
+}
+function renderSubjectDetail() {
+  const subject = currentSubject;
+  const items = products.filter(product => (product.subject || inferSubject(product.name)) === subject);
+  const top = make('div', 'subject-detail-head');
+  const back = make('button', 'subject-back', '← 과목 목록');
+  back.type = 'button';
+  back.addEventListener('click', () => { currentSubject = null; renderProducts(); });
+  top.append(back, make('p', 'subject-count', '자료 ' + items.length + '개'));
+  grid.append(top);
+  const title = make('h2', 'subject-title', subject);
+  grid.append(title);
+  const list = make('div', 'subject-product-list');
+  if (!items.length) {
+    list.append(make('p', 'product-empty', '아직 등록된 자료가 없습니다.'));
+  } else {
+    for (const product of items) list.append(productCard(product));
+  }
+  grid.append(list);
+}
 function renderProducts() {
   if (!grid) return;
   grid.replaceChildren();
-  if (!products.length) {
-    const empty = make('p', 'product-empty', '현재 판매 중인 자료가 없습니다.');
-    empty.style.gridColumn = '1 / -1';
-    grid.append(empty);
+  if (currentSubject) {
+    renderSubjectDetail();
     return;
   }
-  for (const product of products) {
-    const card = make('article', 'card reveal');
+  for (const subject of SUBJECTS) {
+    const count = products.filter(product => (product.subject || inferSubject(product.name)) === subject).length;
+    const card = make('article', 'card reveal subject-card');
     const info = make('div', 'ct');
-    info.append(
-      make('h3', '', product.name),
-      make('p', '', product.description || 'PDF 학습 자료'),
-      make('p', 'product-price', won(product.price))
-    );
-    const button = make('button', 'dl', currentUser ? '구매 신청' : '로그인 후 신청');
+    info.append(make('h3', '', subject));
+    info.append(make('p', '', '자료 ' + count + '개'));
+    const button = make('button', 'dl', 'Download');
     button.type = 'button';
-    button.addEventListener('click', () => openOrderDialog(product));
+    button.addEventListener('click', () => { currentSubject = subject; renderProducts(); });
     info.append(button);
-    card.append(info, iconFor(product.name));
+    card.append(info, subjectIcon(subject));
     grid.append(card);
-    requestAnimationFrame(() => card.classList.add('show'));
+  }
+  const unclassified = products.filter(product => (product.subject || inferSubject(product.name)) === '미분류');
+  if (unclassified.length) {
+    const note = make('p', 'product-empty', '과목이 지정되지 않은 자료가 ' + unclassified.length + '개 있습니다. 관리자에게 문의해 주세요.');
+    note.style.gridColumn = '1 / -1';
+    grid.append(note);
   }
 }
 function ensureStyles() {
@@ -68,7 +122,15 @@ function ensureStyles() {
   const style = make('style');
   style.id = 'product-ui-styles';
   style.textContent = `
-    .product-price{font-weight:800;color:#171717!important;margin-top:-12px!important}\n    .card.reveal.show{opacity:1;transform:none}
+    .product-price{font-weight:800;color:#171717!important;margin-top:-12px!important}
+    .subject-detail-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+    .subject-back{border:0;background:transparent;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;padding:8px 0}
+    .subject-count{font-size:14px;color:#666;margin:0}
+    .subject-title{grid-column:1/-1;margin:0;font-size:30px;font-weight:800}
+    .subject-product-list{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+    .subject-product-list .product-card{min-height:190px}
+    @media(max-width:700px){.subject-product-list{grid-template-columns:1fr}}
+    \n    .card.reveal.show{opacity:1;transform:none}
     .product-empty{padding:30px;text-align:center;color:#666}
     .order-dialog{border:0;border-radius:22px;padding:0;width:min(92vw,460px);box-shadow:0 24px 80px #0004}
     .order-dialog::backdrop{background:#10101899;backdrop-filter:blur(4px)}
@@ -96,6 +158,14 @@ function ensureStyles() {
     .admin-upload button:disabled{opacity:.5;cursor:wait}
     .admin-upload-result{font-size:13px;overflow-wrap:anywhere;color:#444}
     .admin-upload-result p{margin:4px 0}
+    .admin-product-manager{margin:18px 0;padding-top:14px;border-top:1px solid #ddd}
+    .admin-product-manager h4{margin:0 0 10px}
+    .admin-product-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee}
+    .admin-product-row small{display:block;color:#666;margin-top:4px}
+    .admin-product-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .admin-product-actions button{border:0;border-radius:8px;padding:8px 10px;cursor:pointer}
+    .admin-delete-product{background:#fee;color:#900}
+    .admin-product-actions button:disabled{opacity:.5;cursor:wait}
     @media(max-width:600px){.order-row{align-items:flex-start;flex-direction:column}.my-orders{padding:16px}}
   `;
   document.head.append(style);
@@ -237,6 +307,24 @@ function renderAdminUpload(section) {
       nameInput.dataset.productName = String(index);
       nameInput.value = file.name.replace(/\.pdf$/i, '');
       nameLabel.append(nameInput);
+      const subjectLabel = make('label', '', '과목 (파일명으로 자동 분류)');
+      const subjectSelect = document.createElement('select');
+      subjectSelect.dataset.productSubject = String(index);
+      for (const subject of [...SUBJECTS, '미분류']) {
+        const option = document.createElement('option');
+        option.value = subject;
+        option.textContent = subject;
+        subjectSelect.append(option);
+      }
+      subjectSelect.value = inferSubject(file.name.replace(/\\.pdf$/i, ''));
+      subjectLabel.append(subjectSelect);
+      nameInput.addEventListener('input', () => {
+        if (!subjectSelect.dataset.manual) {
+          const guessed = inferSubject(nameInput.value || file.name);
+          subjectSelect.value = guessed;
+        }
+      });
+      subjectSelect.addEventListener('change', () => { subjectSelect.dataset.manual = '1'; });
       const priceLabel = make('label', '', '가격 (원)');
       const priceInput = document.createElement('input');
       priceInput.type = 'number';
@@ -254,7 +342,7 @@ function renderAdminUpload(section) {
       descInput.placeholder = 'PDF 학습 자료';
       descInput.dataset.productDescription = String(index);
       descLabel.append(descInput);
-      item.append(heading, nameLabel, priceLabel, descLabel);
+      item.append(heading, nameLabel, subjectLabel, priceLabel, descLabel);
       details.append(item);
     });
   });
@@ -267,10 +355,10 @@ function renderAdminUpload(section) {
       const name = details.querySelector('[data-product-name="' + index + '"]')?.value.trim() || '';
       const rawPrice = details.querySelector('[data-product-price="' + index + '"]')?.value ?? '';
       const description = details.querySelector('[data-product-description="' + index + '"]')?.value.trim() || '';
-      return { name, price: rawPrice === '' ? NaN : Number(rawPrice), description };
+      const subject = details.querySelector('[data-product-subject=\"' + index + '\"]')?.value || inferSubject(name);\n      return { name, subject, price: rawPrice === '' ? NaN : Number(rawPrice), description };
     });
-    if (metadata.some(item => !item.name || !Number.isSafeInteger(item.price) || item.price < 0 || item.price > 10000000)) {
-      return toast('각 PDF의 상품명과 0원 이상의 정수 가격을 입력해 주세요.');
+    if (metadata.some(item => !item.name || !SUBJECTS.includes(item.subject) && item.subject !== '미분류' || !Number.isSafeInteger(item.price) || item.price < 0 || item.price > 10000000)) {
+      return toast('각 PDF의 상품명, 과목, 0원 이상의 정수 가격을 확인해 주세요.');
     }
     button.disabled = true;
     button.textContent = '업로드 및 등록 중…';
@@ -309,6 +397,55 @@ function renderAdminUpload(section) {
   wrap.append(note, input, details, button, result);
   section.append(wrap);
 }
+async function renderAdminProducts(section) {
+  const wrap = make('div', 'admin-product-manager');
+  wrap.append(make('h4', '', '등록 상품 관리'));
+  const { data, error } = await adminManageOrders({ action: 'list_products' });
+  if (error) {
+    wrap.append(make('p', '', '상품 관리 목록을 불러오지 못했습니다.'));
+    section.append(wrap);
+    return;
+  }
+  const items = data?.products || [];
+  if (!items.length) wrap.append(make('p', '', '등록된 상품이 없습니다.'));
+  for (const product of items) {
+    const row = make('div', 'admin-product-row');
+    const label = make('div');
+    label.append(make('strong', '', product.name));
+    label.append(make('small', '', (product.subject || '미분류') + ' · ' + won(product.price) + ' · ' + (product.is_active ? '판매 중' : '판매 중지')));
+    const actions = make('div', 'admin-product-actions');
+    const toggle = make('button', '', product.is_active ? '판매 중지' : '판매 재개');
+    toggle.type = 'button';
+    toggle.addEventListener('click', async () => {
+      toggle.disabled = true;
+      const result = await adminManageOrders({ action: 'set_product_status', product_id: product.id, is_active: !product.is_active });
+      if (result.error) { toast('판매 상태를 변경하지 못했습니다.'); toggle.disabled = false; return; }
+      toast(product.is_active ? '판매를 중지했습니다.' : '판매를 재개했습니다.');
+      await loadProducts();
+    });
+    actions.append(toggle);
+    if (!product.is_active) {
+      const del = make('button', 'admin-delete-product', '완전 삭제');
+      del.type = 'button';
+      del.addEventListener('click', async () => {
+        if (!confirm('이 상품과 PDF 파일을 완전히 삭제할까요? 주문 또는 다운로드 기록이 있으면 삭제되지 않습니다.')) return;
+        del.disabled = true;
+        const result = await adminManageOrders({ action: 'delete_product', product_id: product.id });
+        if (result.error) {
+          toast(result.error.message?.includes('history') ? '주문 또는 다운로드 기록이 있어 삭제할 수 없습니다. 판매 중지 상태로 보관합니다.' : '상품을 삭제하지 못했습니다.');
+          del.disabled = false;
+          return;
+        }
+        toast('상품과 PDF 파일을 삭제했습니다.');
+        await loadProducts();
+      });
+      actions.append(del);
+    }
+    row.append(label, actions);
+    wrap.append(row);
+  }
+  section.append(wrap);
+}
 async function renderAdminOrders(panel) {
   const section = make('div', 'admin-orders');
   const heading = make('h3', '', '관리자 주문 관리');
@@ -319,7 +456,7 @@ async function renderAdminOrders(panel) {
     // 일반 사용자는 관리자 목록을 볼 수 없음
     return;
   }
-  const orders = data?.orders || [];
+  const orders = data?.orders || [];\n  await renderAdminProducts(section);
   if (!orders.length) section.append(make('p', '', '대기 중인 주문이 없습니다.'));
   for (const order of orders) {
     const row = make('div', 'admin-row');
