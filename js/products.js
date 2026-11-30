@@ -235,7 +235,7 @@ function renderAdminUpload(section) {
       nameInput.maxLength = 120;
       nameInput.required = true;
       nameInput.dataset.productName = String(index);
-      nameInput.value = file.name.replace(/\\.pdf$/i, '');
+      nameInput.value = file.name.replace(/\.pdf$/i, '');
       nameLabel.append(nameInput);
       const priceLabel = make('label', '', '가격 (원)');
       const priceInput = document.createElement('input');
