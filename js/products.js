@@ -192,7 +192,8 @@ function ensureStyles() {
     .admin-error{color:#a00;padding:12px 0}
     .admin-upload{margin:8px 0 14px}
     @media(max-width:600px){.admin-dialog{width:96vw;max-height:92vh}.admin-dialog-body{padding:14px}.admin-dialog-head{padding:14px}}
-\n    .admin-product-manager{margin:18px 0;padding-top:14px;border-top:1px solid #ddd}
+
+    .admin-product-manager{margin:18px 0;padding-top:14px;border-top:1px solid #ddd}
     .admin-product-manager h3{margin:0 0 10px;font-size:18px}
     .admin-product-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee}
     .admin-product-row small{display:block;color:#666;margin-top:4px}
@@ -419,6 +420,7 @@ function renderAdminUpload(section) {
       details.replaceChildren();
       toast('PDF 업로드와 상품 등록을 완료했습니다.');
       await loadProducts();
+      await renderAdminDialog();
     } catch (error) {
       console.error('[admin upload]', error);
       result.replaceChildren(make('p', '', error.message || '업로드 및 상품 등록에 실패했습니다.'));
