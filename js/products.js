@@ -29,7 +29,7 @@ const SUBJECT_COLORS = { 국어: '#FF8A00', 사회: '#1FA24A', 과학: '#1747FF'
 let currentSubject = null;
 
 function inferSubject(value) {
-  const text = String(value || '').replace(/\\s+/g, '').toLowerCase();
+  const text = String(value || '').replace(/\s+/g, '').toLowerCase();
   if (/(한국사|근현대사|조선사|고려사|삼국사)/.test(text)) return '한국사';
   if (/(통합사회|사회|정치|경제|윤리|지리|법과정치)/.test(text)) return '사회';
   if (/(통합과학|과학|물리|화학|생명과학|생명|지구과학)/.test(text)) return '과학';
@@ -434,7 +434,7 @@ async function renderAdminProducts(section) {
         del.disabled = true;
         const result = await adminManageOrders({ action: 'delete_product', product_id: product.id });
         if (result.error) {
-          toast(result.error.message?.includes('history') ? '주문 또는 다운로드 기록이 있어 삭제할 수 없습니다. 판매 중지 상태로 보관합니다.' : '상품을 삭제하지 못했습니다.');
+          toast('주문 또는 다운로드 기록이 있거나 삭제할 수 없는 상태입니다. 판매 중지 상태로 보관해 주세요.');
           del.disabled = false;
           return;
         }
