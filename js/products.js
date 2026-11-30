@@ -91,6 +91,20 @@ function renderSubjectDetail() {
   }
   grid.append(list);
 }
+function animateProductCards() {
+  const cards = [...grid.querySelectorAll('.card.reveal')];
+  cards.forEach((card, index) => {
+    card.style.transitionDelay = Math.min(index * 0.12, 0.6) + 's';
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(34px)';
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    cards.forEach(card => {
+      card.style.opacity = '';
+      card.style.transform = '';
+    });
+  }));
+}
 function renderProducts() {
   if (!grid) return;
   grid.replaceChildren();
@@ -160,7 +174,23 @@ function ensureStyles() {
     .admin-upload button:disabled{opacity:.5;cursor:wait}
     .admin-upload-result{font-size:13px;overflow-wrap:anywhere;color:#444}
     .admin-upload-result p{margin:4px 0}
-    .admin-product-manager{margin:18px 0;padding-top:14px;border-top:1px solid #ddd}
+
+    .admin-open-btn{border:0!important;background:#f0eff5!important;color:#171717!important;border-radius:999px!important;height:32px!important;padding:0 13px!important;font:700 13px "Noto Sans KR",sans-serif!important;cursor:pointer}
+    .admin-dialog{border:0;border-radius:22px;padding:0;width:min(94vw,760px);max-width:760px;max-height:88vh;box-shadow:0 24px 90px #0005}
+    .admin-dialog::backdrop{background:#1119;backdrop-filter:blur(5px)}
+    .admin-dialog-shell{display:flex;flex-direction:column;max-height:88vh;background:#fff;border-radius:22px;overflow:hidden}
+    .admin-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #eee;flex:none}
+    .admin-dialog-head h2{font-size:22px;margin:0}
+    .admin-dialog-close{border:0;border-radius:9px;padding:9px 13px;background:#eee;cursor:pointer}
+    .admin-dialog-body{padding:18px 22px 24px;overflow:auto}
+    .admin-panel-section{margin-bottom:24px}
+    .admin-panel-section>h3{font-size:18px;margin:0 0 12px}
+    .admin-clear-catalog{border:0;background:#fff0f0;color:#a00;border-radius:9px;padding:9px 12px;cursor:pointer;margin:0 0 10px}
+    .admin-clear-catalog:disabled{opacity:.5;cursor:wait}
+    .admin-error{color:#a00;padding:12px 0}
+    .admin-upload{margin:8px 0 14px}
+    @media(max-width:600px){.admin-dialog{width:96vw;max-height:92vh}.admin-dialog-body{padding:14px}.admin-dialog-head{padding:14px}}
+\n    .admin-product-manager{margin:18px 0;padding-top:14px;border-top:1px solid #ddd}
     .admin-product-manager h4{margin:0 0 10px}
     .admin-product-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee}
     .admin-product-row small{display:block;color:#666;margin-top:4px}
@@ -279,7 +309,6 @@ async function renderOrders() {
       panel.append(row);
     }
   }
-  await renderAdminOrders(panel);
 }
 
 function renderAdminUpload(section) {
@@ -400,16 +429,111 @@ function renderAdminUpload(section) {
   wrap.append(note, input, details, button, result);
   section.append(wrap);
 }
+let adminDialog = null;
+let adminDialogBody = null;
+let adminButton = null;
+let adminCheckPromise = null;
+let adminPanelBusy = false;
+let adminEnabled = false;
+
+function ensureAdminButton() {
+  const profile = $('me');
+  if (!profile) return null;
+  if (adminButton?.isConnected) return adminButton;
+  adminButton = make('button', 'admin-open-btn', '관리자');
+  adminButton.id = 'admin-open-btn';
+  adminButton.type = 'button';
+  adminButton.hidden = true;
+  adminButton.addEventListener('click', async () => {
+    if (!adminEnabled) return;
+    const dialog = ensureAdminDialog();
+    if (!dialog.open) dialog.showModal();
+    await renderAdminDialog();
+  });
+  const logout = $('logout');
+  profile.insertBefore(adminButton, logout || null);
+  return adminButton;
+}
+
+function ensureAdminDialog() {
+  if (adminDialog) return adminDialog;
+  adminDialog = make('dialog', 'admin-dialog');
+  const shell = make('div', 'admin-dialog-shell');
+  const head = make('div', 'admin-dialog-head');
+  head.append(make('h2', '', '관리자 패널'));
+  const close = make('button', 'admin-dialog-close', '닫기');
+  close.type = 'button';
+  close.addEventListener('click', () => adminDialog.close());
+  head.append(close);
+  adminDialogBody = make('div', 'admin-dialog-body');
+  shell.append(head, adminDialogBody);
+  adminDialog.append(shell);
+  adminDialog.addEventListener('click', event => {
+    if (event.target === adminDialog) adminDialog.close();
+  });
+  document.body.append(adminDialog);
+  return adminDialog;
+}
+
+async function syncAdminAccess() {
+  const button = ensureAdminButton();
+  if (!button) return;
+  if (!currentUser) {
+    adminEnabled = false;
+    button.hidden = true;
+    if (adminDialog?.open) adminDialog.close();
+    return;
+  }
+  if (adminCheckPromise) return adminCheckPromise;
+  adminCheckPromise = (async () => {
+    try {
+      const { error } = await adminManageOrders({ action: 'list' });
+      adminEnabled = !error;
+      button.hidden = !adminEnabled;
+    } catch (error) {
+      console.error('[admin access]', error);
+      adminEnabled = false;
+      button.hidden = true;
+    } finally {
+      adminCheckPromise = null;
+    }
+  })();
+  return adminCheckPromise;
+}
+
 async function renderAdminProducts(section) {
   const wrap = make('div', 'admin-product-manager');
-  wrap.append(make('h4', '', '등록 상품 관리'));
+  const heading = make('h3', '', '등록 상품 관리');
+  wrap.append(heading);
   const { data, error } = await adminManageOrders({ action: 'list_products' });
   if (error) {
-    wrap.append(make('p', '', '상품 관리 목록을 불러오지 못했습니다.'));
+    console.error('[admin products]', error);
+    wrap.append(make('p', 'admin-error', '상품 관리 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'));
     section.append(wrap);
     return;
   }
   const items = data?.products || [];
+  if (items.length) {
+    const clear = make('button', 'admin-clear-catalog', '기존 등록 자료 전체 비우기');
+    clear.type = 'button';
+    clear.addEventListener('click', async () => {
+      if (!confirm('등록된 모든 상품과 비공개 PDF 파일을 삭제할까요? 주문 또는 다운로드 기록이 있는 상품이 하나라도 있으면 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.')) return;
+      clear.disabled = true;
+      clear.textContent = '삭제 중…';
+      const result = await adminManageOrders({ action: 'clear_catalog' });
+      if (result.error) {
+        console.error('[clear catalog]', result.error);
+        toast('전체 삭제에 실패했습니다. 주문 또는 다운로드 기록이 있는지 확인해 주세요.');
+        clear.disabled = false;
+        clear.textContent = '기존 등록 자료 전체 비우기';
+        return;
+      }
+      toast('기존 상품 ' + (result.data?.deleted_count ?? items.length) + '개를 정리했습니다.');
+      await loadProducts();
+      await renderAdminDialog();
+    });
+    wrap.append(clear);
+  }
   if (!items.length) wrap.append(make('p', '', '등록된 상품이 없습니다.'));
   for (const product of items) {
     const row = make('div', 'admin-product-row');
@@ -425,6 +549,7 @@ async function renderAdminProducts(section) {
       if (result.error) { toast('판매 상태를 변경하지 못했습니다.'); toggle.disabled = false; return; }
       toast(product.is_active ? '판매를 중지했습니다.' : '판매를 재개했습니다.');
       await loadProducts();
+      await renderAdminDialog();
     });
     actions.append(toggle);
     if (!product.is_active) {
@@ -441,6 +566,7 @@ async function renderAdminProducts(section) {
         }
         toast('상품과 PDF 파일을 삭제했습니다.');
         await loadProducts();
+        await renderAdminDialog();
       });
       actions.append(del);
     }
@@ -449,43 +575,66 @@ async function renderAdminProducts(section) {
   }
   section.append(wrap);
 }
-async function renderAdminOrders(panel) {
-  const section = make('div', 'admin-orders');
-  const heading = make('h3', '', '관리자 주문 관리');
-  section.append(heading);
-  renderAdminUpload(section);
-  const { data, error } = await adminManageOrders({ action: 'list' });
-  if (error) {
-    // 일반 사용자는 관리자 목록을 볼 수 없음
-    return;
-  }
-  const orders = data?.orders || [];
-  await renderAdminProducts(section);
-  if (!orders.length) section.append(make('p', '', '대기 중인 주문이 없습니다.'));
-  for (const order of orders) {
-    const row = make('div', 'admin-row');
-    row.append(make('div', '', order.product_name + ' · ' + won(order.amount)));
-    row.append(make('div', '', '입금자: ' + order.payer_name));
-    row.append(make('div', '', order.user_email || '이메일 정보 없음'));
-    for (const [action, label] of [['approve','승인'],['reject','반려']]) {
-      const button = make('button', '', label);
-      button.type = 'button';
-      button.addEventListener('click', async () => {
-        button.disabled = true;
-        const result = await adminManageOrders({ action, order_id: order.id });
-        if (result.error) {
-          toast('처리하지 못했습니다. 새로고침 후 다시 시도해 주세요.');
-          button.disabled = false;
-          return;
-        }
-        toast(action === 'approve' ? '주문을 승인했습니다.' : '주문을 반려했습니다.');
-        await renderOrders();
-      });
-      row.append(button);
+
+async function renderAdminDialog() {
+  if (!adminDialogBody || adminPanelBusy) return;
+  adminPanelBusy = true;
+  adminDialogBody.replaceChildren(make('p', '', '관리자 정보를 불러오는 중입니다.'));
+  try {
+    const { data, error } = await adminManageOrders({ action: 'list' });
+    if (error) {
+      console.error('[admin orders]', error);
+      adminPanelBodyError('관리자 정보를 불러오지 못했습니다. 다시 열어 주세요.');
+      return;
     }
-    section.append(row);
+    const content = make('div', 'admin-dialog-content');
+    const uploadSection = make('section', 'admin-panel-section');
+    uploadSection.append(make('h3', '', 'PDF 파일 등록'));
+    renderAdminUpload(uploadSection);
+    content.append(uploadSection);
+
+    const productsSection = make('section', 'admin-panel-section');
+    await renderAdminProducts(productsSection);
+    content.append(productsSection);
+
+    const ordersSection = make('section', 'admin-panel-section');
+    ordersSection.append(make('h3', '', '입금 확인'));
+    const orders = data?.orders || [];
+    if (!orders.length) ordersSection.append(make('p', '', '대기 중인 주문이 없습니다.'));
+    for (const order of orders) {
+      const row = make('div', 'admin-row');
+      row.append(make('div', '', order.product_name + ' · ' + won(order.amount)));
+      row.append(make('div', '', '입금자: ' + order.payer_name));
+      row.append(make('div', '', order.user_email || '이메일 정보 없음'));
+      for (const [action, label] of [['approve','승인'],['reject','반려']]) {
+        const button = make('button', '', label);
+        button.type = 'button';
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          const result = await adminManageOrders({ action, order_id: order.id });
+          if (result.error) {
+            toast('처리하지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+            button.disabled = false;
+            return;
+          }
+          toast(action === 'approve' ? '주문을 승인했습니다.' : '주문을 반려했습니다.');
+          await renderAdminDialog();
+        });
+        row.append(button);
+      }
+      ordersSection.append(row);
+    }
+    content.append(ordersSection);
+    adminDialogBody.replaceChildren(content);
+  } catch (error) {
+    console.error('[admin dialog]', error);
+    adminPanelBodyError('관리자 패널을 불러오지 못했습니다. 다시 시도해 주세요.');
+  } finally {
+    adminPanelBusy = false;
   }
-  panel.append(section);
+}
+function adminPanelBodyError(message) {
+  if (adminDialogBody) adminDialogBody.replaceChildren(make('p', 'admin-error', message));
 }
 async function loadProducts() {
   if (!supabase || !grid) return;
@@ -503,6 +652,7 @@ async function loadProducts() {
 async function refreshSession(session) {
   currentUser = session?.user || null;
   renderProducts();
+  await syncAdminAccess();
   if (currentUser) await renderOrders();
   else $('my-orders')?.remove();
 }
