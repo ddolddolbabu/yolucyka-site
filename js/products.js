@@ -212,56 +212,103 @@ async function renderOrders() {
 
 function renderAdminUpload(section) {
   const wrap = make('div', 'admin-upload');
-  wrap.append(make('p', '', 'PDF 파일 업로드'));
-  const note = make('p', 'admin-upload-note', '내 컴퓨터에 있는 PDF를 선택하면 비공개 저장소에 업로드됩니다. 파일당 최대 50MB입니다.');
+  wrap.append(make('p', '', 'PDF 파일 및 상품 등록'));
+  const note = make('p', 'admin-upload-note', 'PDF를 선택한 뒤 각 자료의 상품명과 가격을 입력하세요. 업로드하면 비공개 저장소에 저장되고 판매 상품으로 함께 등록됩니다. 파일당 최대 50MB입니다.');
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'application/pdf,.pdf';
   input.multiple = true;
-  input.setAttribute('aria-label', '업로드할 PDF 파일 선택');
-  const button = make('button', '', '선택한 PDF 업로드');
+  input.setAttribute('aria-label', '등록할 PDF 파일 선택');
+  const details = make('div', 'admin-upload-products');
+  const button = make('button', '', 'PDF 업로드 및 상품 등록');
   button.type = 'button';
   const result = make('div', 'admin-upload-result', '');
+  input.addEventListener('change', () => {
+    details.replaceChildren();
+    const files = [...(input.files || [])];
+    files.forEach((file, index) => {
+      const item = make('div', 'admin-upload-product');
+      const heading = make('strong', '', file.name);
+      const nameLabel = make('label', '', '상품명');
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.maxLength = 120;
+      nameInput.required = true;
+      nameInput.dataset.productName = String(index);
+      nameInput.value = file.name.replace(/\\.pdf$/i, '');
+      nameLabel.append(nameInput);
+      const priceLabel = make('label', '', '가격 (원)');
+      const priceInput = document.createElement('input');
+      priceInput.type = 'number';
+      priceInput.min = '0';
+      priceInput.max = '10000000';
+      priceInput.step = '1';
+      priceInput.required = true;
+      priceInput.placeholder = '예: 5000';
+      priceInput.dataset.productPrice = String(index);
+      priceLabel.append(priceInput);
+      const descLabel = make('label', '', '설명 (선택)');
+      const descInput = document.createElement('input');
+      descInput.type = 'text';
+      descInput.maxLength = 500;
+      descInput.placeholder = 'PDF 학습 자료';
+      descInput.dataset.productDescription = String(index);
+      descLabel.append(descInput);
+      item.append(heading, nameLabel, priceLabel, descLabel);
+      details.append(item);
+    });
+  });
   button.addEventListener('click', async () => {
     const files = [...(input.files || [])];
     if (!files.length) return toast('먼저 PDF 파일을 선택해 주세요.');
-    if (files.some(file => file.size > 50 * 1024 * 1024)) return toast('파일 하나당 50MB 이하만 업로드할 수 있습니다.');
+    if (files.length > 20) return toast('한 번에 최대 20개까지 등록할 수 있습니다.');
+    if (files.some(file => file.size > 50 * 1024 * 1024 || file.size <= 0)) return toast('파일 하나당 50MB 이하인 PDF만 등록할 수 있습니다.');
+    const metadata = files.map((file, index) => {
+      const name = details.querySelector('[data-product-name="' + index + '"]')?.value.trim() || '';
+      const rawPrice = details.querySelector('[data-product-price="' + index + '"]')?.value ?? '';
+      const description = details.querySelector('[data-product-description="' + index + '"]')?.value.trim() || '';
+      return { name, price: rawPrice === '' ? NaN : Number(rawPrice), description };
+    });
+    if (metadata.some(item => !item.name || !Number.isSafeInteger(item.price) || item.price < 0 || item.price > 10000000)) {
+      return toast('각 PDF의 상품명과 0원 이상의 정수 가격을 입력해 주세요.');
+    }
     button.disabled = true;
-    button.textContent = '업로드 중…';
-    result.replaceChildren(make('p', '', files.length + '개 파일 업로드 중입니다.'));
+    button.textContent = '업로드 및 등록 중…';
+    result.replaceChildren(make('p', '', files.length + '개 파일을 업로드하고 상품으로 등록하고 있습니다.'));
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       const token = sessionData?.session?.access_token;
       if (sessionError || !token) throw new Error('로그인 세션을 확인할 수 없습니다. 다시 로그인해 주세요.');
       const form = new FormData();
       files.forEach(file => form.append('files', file, file.name));
+      form.append('products', JSON.stringify(metadata));
       const response = await fetch(SUPABASE_URL + '/functions/v1/admin-upload-pdfs', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, apikey: SUPABASE_PUBLISHABLE_KEY },
         body: form
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || '업로드에 실패했습니다.');
-      result.replaceChildren(make('p', '', '업로드 완료: ' + (payload.uploaded || []).length + '개'));
-      for (const item of payload.uploaded || []) {
-        const line = make('p', 'admin-upload-path', item.name + ' → ' + item.path);
-        result.append(line);
+      if (!response.ok) throw new Error(payload.error || '업로드 및 상품 등록에 실패했습니다.');
+      result.replaceChildren(make('p', '', '등록 완료: ' + (payload.products || []).length + '개 상품'));
+      for (const product of payload.products || []) {
+        result.append(make('p', '', product.name + ' · ' + won(product.price)));
       }
       input.value = '';
-      toast('PDF를 비공개 저장소에 업로드했습니다.');
+      details.replaceChildren();
+      toast('PDF 업로드와 상품 등록을 완료했습니다.');
+      await loadProducts();
     } catch (error) {
       console.error('[admin upload]', error);
-      result.replaceChildren(make('p', '', error.message || '업로드에 실패했습니다.'));
-      toast(error.message || '업로드에 실패했습니다.');
+      result.replaceChildren(make('p', '', error.message || '업로드 및 상품 등록에 실패했습니다.'));
+      toast(error.message || '업로드 및 상품 등록에 실패했습니다.');
     } finally {
       button.disabled = false;
-      button.textContent = '선택한 PDF 업로드';
+      button.textContent = 'PDF 업로드 및 상품 등록';
     }
   });
-  wrap.append(note, input, button, result);
+  wrap.append(note, input, details, button, result);
   section.append(wrap);
 }
-
 async function renderAdminOrders(panel) {
   const section = make('div', 'admin-orders');
   const heading = make('h3', '', '관리자 주문 관리');
