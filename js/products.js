@@ -110,6 +110,7 @@ function renderProducts() {
   grid.replaceChildren();
   if (currentSubject) {
     renderSubjectDetail();
+    animateProductCards();
     return;
   }
   for (const subject of SUBJECTS) {
@@ -131,6 +132,7 @@ function renderProducts() {
     note.style.gridColumn = '1 / -1';
     grid.append(note);
   }
+  animateProductCards();
 }
 function ensureStyles() {
   if ($('product-ui-styles')) return;
