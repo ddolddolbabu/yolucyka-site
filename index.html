@@ -106,8 +106,8 @@ document.getElementById('x').onclick=close;ov.onclick=e=>{if(e.target===ov)close
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const hm=document.getElementById('home'),TH=.5,st=[];let last=scrollY,lock=false;
 const sync=()=>{if(!lock)st.forEach(o=>{if(o.v)o.el.classList.add(o.c)})};
-const watch=(el,c,th)=>{const o={el,c,v:false};st.push(o);new IntersectionObserver(es=>{const e=es[0];if(e.intersectionRatio>=th)o.v=true;else if(!e.isIntersecting){o.v=false;el.classList.remove(c)}sync()},{threshold:[0,th]}).observe(el)};
-if('IntersectionObserver' in window){watch(hm,'play',.3);watch(f,'show',.25)}else{hm.classList.add('play');f.classList.add('show')}
+const watch=(el,c,th,margin='0px')=>{const o={el,c,v:false};st.push(o);new IntersectionObserver(es=>{const e=es[0];if(e.intersectionRatio>=th)o.v=true;else if(!e.isIntersecting){o.v=false;el.classList.remove(c)}sync()},{rootMargin:margin,threshold:[0,th]}).observe(el)};
+if('IntersectionObserver' in window){watch(hm,'play',.3);watch(f,'show',.25,'0px 0px 24% 0px')}else{hm.classList.add('play');f.classList.add('show')}
 const go=to=>{lock=true;const s=scrollY,d=to-s,t0=performance.now(),D=950;
 const step=n=>{const k=Math.min(1,(n-t0)/D),e=-(Math.cos(Math.PI*k)-1)/2;scrollTo(0,s+d*e);if(k<1)requestAnimationFrame(step);else{lock=false;last=scrollY;sync()}};requestAnimationFrame(step)};
 const stop=e=>{if(lock)e.preventDefault()};
