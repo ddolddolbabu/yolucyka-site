@@ -91,6 +91,38 @@ function renderSubjectDetail() {
   }
   grid.append(list);
 }
+function openHelpDialog() {
+  let d = document.getElementById('help-dialog');
+  if (!d) {
+    d = make('dialog', 'help-dialog');
+    d.id = 'help-dialog';
+    const shell = make('div', 'help-dialog-inner');
+    const head = make('div', 'help-dialog-head');
+    head.append(make('h2', '', 'YOLUCYKA 이용 안내'));
+    const close = make('button', 'help-close', '닫기');
+    close.type = 'button';
+    close.addEventListener('click', () => d.close());
+    head.append(close);
+    const body = make('div', 'help-dialog-content');
+    const sections = [
+      ['이 사이트는?', 'YOLUCYKA는 학습 자료를 과목별로 살펴보고 필요한 PDF를 신청·다운로드할 수 있도록 만든 자료 공유 사이트입니다. 자료를 찾고 신청하는 과정을 한곳에서 편하게 이용할 수 있도록 구성했습니다.'],
+      ['다운로드하는 방법', '① Google 계정으로 로그인합니다. ② 원하는 과목을 선택하고 자료의 이름·설명·가격을 확인합니다. ③ 구매 신청을 누르고 실제 입금자명을 입력합니다. ④ 안내된 계좌로 금액을 보내고, 관리자 확인이 끝날 때까지 기다립니다. ⑤ 신청 내역에서 승인 완료를 확인한 뒤 다운로드를 누릅니다.'],
+      ['입금과 파일 제공 원리', '입금자명은 자동 결제나 자동 입금 확인을 위한 정보가 아닙니다. 관리자가 토스 입금 내역과 신청 정보를 직접 대조하기 위한 정보입니다. 관리자가 입금을 확인해 신청을 승인하면 해당 자료의 다운로드 권한이 생성됩니다. 파일은 공개 웹 주소가 아닌 비공개 저장소에 보관되며, 승인된 계정만 다운로드할 수 있습니다.'],
+      ['자료 이용 전 확인할 점', '자료를 신청하기 전에 과목, 학기, 시험 종류, 단원 및 범위를 반드시 확인하세요. 파일 설명과 실제 PDF의 범위가 본인이 찾는 내용과 일치하는지 확인하고, 범위가 불분명하면 입금 전에 관리자에게 문의해 주세요.'],
+      ['주의사항', '입금자명과 실제 송금자명이 다르면 확인이 늦어질 수 있습니다. 신청 후 중복 신청하지 말고 승인 상태를 확인해 주세요. 자료는 개인 학습 목적으로 이용하고, 원작자의 허가 없이 재배포하거나 외부에 공유하지 마세요.']
+    ];
+    for (const [title, text] of sections) {
+      const block = make('section', 'help-section');
+      block.append(make('h3', '', title), make('p', '', text));
+      body.append(block);
+    }
+    shell.append(head, body);
+    d.append(shell);
+    d.addEventListener('click', event => { if (event.target === d) d.close(); });
+    document.body.append(d);
+  }
+  d.showModal();
+}
 function animateProductCards() {
   const cards = [...grid.querySelectorAll('.card.reveal')];
   cards.forEach((card, index) => {
@@ -126,6 +158,17 @@ function renderProducts() {
     card.append(info, subjectIcon(subject));
     grid.append(card);
   }
+  const helpCard = make('article', 'card reveal subject-card help-card');
+  const helpInfo = make('div', 'ct');
+  helpInfo.append(make('h3', '', '도움말'));
+  helpInfo.append(make('p', '', '이용 방법과 안내 사항'));
+  const helpButton = make('button', 'dl', '도움말 보기');
+  helpButton.type = 'button';
+  helpButton.addEventListener('click', openHelpDialog);
+  helpInfo.append(helpButton);
+  const helpIcon = make('div', 'help-icon', '?');
+  helpCard.append(helpInfo, helpIcon);
+  grid.append(helpCard);
   const unclassified = products.filter(product => (getSubject(product)) === '미분류');
   if (unclassified.length) {
     const note = make('p', 'product-empty', '과목이 지정되지 않은 자료가 ' + unclassified.length + '개 있습니다. 관리자에게 문의해 주세요.');
@@ -177,30 +220,57 @@ function ensureStyles() {
     .admin-upload-result{font-size:13px;overflow-wrap:anywhere;color:#444}
     .admin-upload-result p{margin:4px 0}
 
-    .admin-open-btn{border:0!important;background:#f0eff5!important;color:#171717!important;border-radius:999px!important;height:32px!important;padding:0 13px!important;font:700 13px "Noto Sans KR",sans-serif!important;cursor:pointer}
-    .admin-dialog{border:0;border-radius:22px;padding:0;width:min(94vw,760px);max-width:760px;max-height:88vh;box-shadow:0 24px 90px #0005}
-    .admin-dialog::backdrop{background:#1119;backdrop-filter:blur(5px)}
-    .admin-dialog-shell{display:flex;flex-direction:column;max-height:88vh;background:#fff;border-radius:22px;overflow:hidden}
-    .admin-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #eee;flex:none}
-    .admin-dialog-head h2{font-size:22px;margin:0}
-    .admin-dialog-close{border:0;border-radius:9px;padding:9px 13px;background:#eee;cursor:pointer}
-    .admin-dialog-body{padding:18px 22px 24px;overflow:auto}
-    .admin-panel-section{margin-bottom:24px}
-    .admin-panel-section>h3{font-size:18px;margin:0 0 12px}
-    .admin-clear-catalog{border:0;background:#fff0f0;color:#a00;border-radius:9px;padding:9px 12px;cursor:pointer;margin:0 0 10px}
+    .admin-open-btn{border:1px solid #353846!important;background:#222532!important;color:#f4f5fa!important;border-radius:999px!important;height:34px!important;padding:0 14px!important;font:700 13px "Noto Sans KR",sans-serif!important;cursor:pointer}
+    .admin-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;border:1px solid #343846;border-radius:22px;padding:0;width:min(94vw,800px);max-width:800px;max-height:88vh;background:#11131a;color:#f1f2f7;box-shadow:0 28px 100px #000b}
+    .admin-dialog::backdrop{background:#05060bd9;backdrop-filter:blur(8px)}
+    .admin-dialog-shell{display:flex;flex-direction:column;max-height:88vh;background:#11131a;color:#f1f2f7;border-radius:22px;overflow:hidden}
+    .admin-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #2b2f3b;flex:none;background:#171a23}
+    .admin-dialog-head h2{font-size:22px;margin:0;color:#fff}
+    .admin-dialog-close{border:1px solid #3a4050;border-radius:9px;padding:9px 13px;background:#282d3a;color:#f4f5fa;cursor:pointer}
+    .admin-dialog-body{padding:20px 24px 26px;overflow:auto;background:#11131a}
+    .admin-dialog-body p{color:#aeb4c2}
+    .admin-panel-section{margin-bottom:22px;padding:18px;background:#191d27;border:1px solid #2b3040;border-radius:15px}
+    .admin-panel-section>h3{font-size:18px;margin:0 0 12px;color:#fff}
+    .admin-clear-catalog{border:1px solid #71383e;background:#3a2027;color:#ffb6bc;border-radius:9px;padding:9px 12px;cursor:pointer;margin:0 0 10px}
     .admin-clear-catalog:disabled{opacity:.5;cursor:wait}
-    .admin-error{color:#a00;padding:12px 0}
-    .admin-upload{margin:8px 0 14px}
-    @media(max-width:600px){.admin-dialog{width:96vw;max-height:92vh}.admin-dialog-body{padding:14px}.admin-dialog-head{padding:14px}}
-
-    .admin-product-manager{margin:18px 0;padding-top:14px;border-top:1px solid #ddd}
-    .admin-product-manager h3{margin:0 0 10px;font-size:18px}
-    .admin-product-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee}
-    .admin-product-row small{display:block;color:#666;margin-top:4px}
+    .admin-error{color:#ff8b95!important;padding:12px 0}
+    .admin-upload{margin:8px 0 14px;border:1px dashed #495064;background:#202532}
+    .admin-upload-note{color:#aeb4c2!important}
+    .admin-upload input,.admin-upload select,.admin-upload-product input{background:#11151e;color:#f1f2f7;border:1px solid #3a4050;border-radius:8px;padding:9px}
+    .admin-upload-product{padding:12px;border:1px solid #343a4a;border-radius:10px;background:#171b25}
+    .admin-upload-product label{color:#dce0e9}
+    .admin-upload-result{color:#dce0e9}
+    .admin-upload button{background:#e7e9f1;color:#171923}
+    .admin-upload button:disabled{opacity:.5;cursor:wait}
+    .admin-dialog-body button{font-family:"Noto Sans KR",sans-serif}
+    .admin-product-manager{margin:0;padding:0;border:0}
+    .admin-product-manager h3{margin:0 0 10px;font-size:18px;color:#fff}
+    .admin-product-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #303544}
+    .admin-product-row strong{color:#f4f5fa}
+    .admin-product-row small{display:block;color:#aeb4c2;margin-top:4px}
     .admin-product-actions{display:flex;gap:6px;flex-wrap:wrap}
-    .admin-product-actions button{border:0;border-radius:8px;padding:8px 10px;cursor:pointer}
-    .admin-delete-product{background:#fee;color:#900}
+    .admin-product-actions button,.admin-row button{border:1px solid #41485b;border-radius:8px;padding:8px 11px;cursor:pointer;background:#2b3040;color:#f4f5fa}
+    .admin-delete-product{background:#49252c!important;border-color:#793e49!important;color:#ffc2c8!important}
     .admin-product-actions button:disabled{opacity:.5;cursor:wait}
+    .admin-row{border-color:#303544;color:#e8eaf0}
+    .admin-row button{margin-right:7px}
+    .admin-row button:first-of-type{background:#203e34;border-color:#32634f}
+    .admin-row button:last-of-type{background:#49252c;border-color:#793e49}
+    .admin-dialog-body::-webkit-scrollbar{width:9px}
+    .admin-dialog-body::-webkit-scrollbar-thumb{background:#41485b;border-radius:99px}
+    @media(max-width:600px){.admin-dialog{width:96vw;max-height:92vh}.admin-dialog-body{padding:14px}.admin-dialog-head{padding:14px}.admin-panel-section{padding:14px}.admin-product-row{align-items:flex-start;flex-direction:column}}
+    .help-icon{width:clamp(100px,min(11vw,22vh),210px);aspect-ratio:1;flex:none;align-self:center;border-radius:50%;display:grid;place-items:center;background:#17171712;color:#171717;font-size:clamp(70px,8vw,130px);font-weight:800}
+    .help-dialog{border:0;border-radius:20px;padding:0;width:min(92vw,720px);max-height:85vh;box-shadow:0 24px 90px #0005}
+    .help-dialog::backdrop{background:#1119;backdrop-filter:blur(5px)}
+    .help-dialog-inner{background:#fff;border-radius:20px;overflow:hidden;max-height:85vh;display:flex;flex-direction:column}
+    .help-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #eee}
+    .help-dialog-head h2{font-size:22px;margin:0;text-align:left}
+    .help-close{border:0;border-radius:9px;padding:9px 13px;background:#eee;cursor:pointer}
+    .help-dialog-content{padding:8px 22px 22px;overflow:auto}
+    .help-section{padding:13px 0;border-bottom:1px solid #eee}
+    .help-section h3{margin:0 0 7px;font-size:16px}
+    .help-section p{margin:0;color:#555;line-height:1.75;font-size:14px}
+    @media(max-width:600px){.help-dialog{width:94vw}.help-dialog-content{padding:8px 16px 18px}}
     @media(max-width:600px){.order-row{align-items:flex-start;flex-direction:column}.my-orders{padding:16px}}
   `;
   document.head.append(style);
@@ -532,7 +602,12 @@ async function renderAdminProducts(section) {
         clear.textContent = '기존 등록 자료 전체 비우기';
         return;
       }
-      toast('기존 상품 ' + (result.data?.deleted_count ?? items.length) + '개를 정리했습니다.');
+      if (result.data?.warning) {
+        toast('상품 정보는 정리됐지만 일부 PDF 파일 삭제를 확인해야 합니다.');
+        console.warn('[clear catalog warning]', result.data.warning);
+      } else {
+        toast('기존 상품 ' + (result.data?.deleted_count ?? items.length) + '개와 PDF 파일을 삭제했습니다.');
+      }
       await loadProducts();
       await renderAdminDialog();
     });
@@ -556,24 +631,25 @@ async function renderAdminProducts(section) {
       await renderAdminDialog();
     });
     actions.append(toggle);
-    if (!product.is_active) {
-      const del = make('button', 'admin-delete-product', '완전 삭제');
-      del.type = 'button';
-      del.addEventListener('click', async () => {
-        if (!confirm('이 상품과 PDF 파일을 완전히 삭제할까요? 주문 또는 다운로드 기록이 있으면 삭제되지 않습니다.')) return;
-        del.disabled = true;
-        const result = await adminManageOrders({ action: 'delete_product', product_id: product.id });
-        if (result.error) {
-          toast('주문 또는 다운로드 기록이 있거나 삭제할 수 없는 상태입니다. 판매 중지 상태로 보관해 주세요.');
-          del.disabled = false;
-          return;
-        }
-        toast('상품과 PDF 파일을 삭제했습니다.');
-        await loadProducts();
-        await renderAdminDialog();
-      });
-      actions.append(del);
-    }
+    const del = make('button', 'admin-delete-product', '완전 삭제');
+    del.type = 'button';
+    del.addEventListener('click', async () => {
+      if (!confirm('이 상품 정보와 실제 PDF 파일을 영구 삭제할까요? 주문 또는 다운로드 기록이 있으면 삭제되지 않습니다.')) return;
+      del.disabled = true;
+      del.textContent = '삭제 중…';
+      const result = await adminManageOrders({ action: 'delete_product', product_id: product.id });
+      if (result.error) {
+        console.error('[delete product]', result.error);
+        toast('삭제하지 못했습니다. 주문·다운로드 기록 또는 저장소 오류를 확인해 주세요.');
+        del.disabled = false;
+        del.textContent = '완전 삭제';
+        return;
+      }
+      toast(result.data?.warning || result.data?.storage_warning ? '상품은 정리됐지만 저장소 파일 확인이 필요합니다.' : '상품과 PDF 파일을 삭제했습니다.');
+      await loadProducts();
+      await renderAdminDialog();
+    });
+    actions.append(del);
     row.append(label, actions);
     wrap.append(row);
   }
