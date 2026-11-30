@@ -254,6 +254,24 @@ function animateProductCards() {
     });
   }));
 }
+let page2WasVisible = false;
+function setupPage2AnimationReplay() {
+  const page2 = document.getElementById('files');
+  if (!page2 || !('IntersectionObserver' in window)) return;
+  let hasEnteredOnce = false;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
+        if (hasEnteredOnce && !page2WasVisible) animateProductCards();
+        hasEnteredOnce = true;
+        page2WasVisible = true;
+      } else {
+        page2WasVisible = false;
+      }
+    }
+  }, { threshold: [0, 0.25] });
+  observer.observe(page2);
+}
 function renderProducts() {
   if (!grid) return;
   grid.replaceChildren();
@@ -315,6 +333,9 @@ function ensureStyles() {
     .order-inner{padding:28px;font-family:"Noto Sans KR",sans-serif}
     .order-inner h3{margin:0 0 8px;font-size:22px}
     .order-inner p{color:#666;line-height:1.6}
+    .order-payment-info{display:flex;flex-direction:column;gap:7px;margin:18px 0 20px;padding:15px 16px;border:1px solid #e5e2f5;border-radius:13px;background:#f7f5ff}
+    .order-payment-info span{font-size:12px;font-weight:700;color:#666}
+    .order-payment-info strong{font-size:22px;letter-spacing:.04em;color:#19152d}
     .order-inner label{display:block;font-size:14px;font-weight:700;margin:18px 0 7px}
     .order-inner input{box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #ddd;border-radius:10px;font:inherit}
     .order-actions{display:flex;gap:10px;margin-top:22px}
@@ -427,7 +448,13 @@ function openOrderDialog(product) {
   const inner = make('div', 'order-inner');
   inner.append(make('h3', '', '구매 신청'));
   inner.append(make('p', '', product.name + ' · ' + won(product.price)));
-  inner.append(make('p', '', '실제 입금자명을 입력해 주세요. 신청 후 안내된 계좌로 입금하고, 입금 확인이 끝나면 다운로드할 수 있습니다. 계좌 안내가 없다면 입금 전에 관리자에게 문의해 주세요.'));
+  inner.append(make('p', '', '실제 입금자명을 입력해 주세요. 신청 후 아래 토스 계좌로 돈을 보내 주세요. 관리자가 입금 내역을 확인하고 승인하면 다운로드할 수 있습니다.'));
+  const paymentInfo = make('div', 'order-payment-info');
+  paymentInfo.append(make('span', '', '토스 입금 계좌'));
+  const account = make('strong', '', '1908-3018-8949');
+  account.setAttribute('aria-label', '토스 계좌번호 1908-3018-8949');
+  paymentInfo.append(account);
+  inner.append(paymentInfo);
   const form = document.createElement('form');
   const label = make('label', '', '입금자명');
   const input = document.createElement('input');
@@ -869,6 +896,7 @@ async function refreshSession(session) {
   else $('my-orders')?.remove();
 }
 ensureStyles();
+setupPage2AnimationReplay();
 if (supabase) {
   loadProducts();
   supabase.auth.getSession().then(({ data }) => refreshSession(data.session));
