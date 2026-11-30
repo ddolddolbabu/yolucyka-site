@@ -96,6 +96,7 @@ function openHelpDialog() {
   if (!d) {
     d = make('dialog', 'help-dialog');
     d.id = 'help-dialog';
+
     const shell = make('div', 'help-dialog-inner');
     const head = make('div', 'help-dialog-head');
     head.append(make('h2', '', 'YOLUCYKA 이용 안내'));
@@ -103,25 +104,140 @@ function openHelpDialog() {
     close.type = 'button';
     close.addEventListener('click', () => d.close());
     head.append(close);
-    const body = make('div', 'help-dialog-content');
-    const sections = [
-      ['이 사이트는?', 'YOLUCYKA는 학생이 직접 제작·관리하는 학습 자료 안내 사이트입니다. 시험 자료를 과목별로 정리하고, 필요한 자료를 신청한 뒤 관리자가 입금을 확인하면 비공개 저장소에서 내려받을 수 있도록 만들었습니다. 자료를 찾고 신청하는 과정을 한곳에서 편하게 이용할 수 있도록 한 것이 제작 목적입니다.'],
-      ['다운로드하는 방법', '① Google 계정으로 로그인합니다. ② 원하는 과목을 선택하고 자료의 이름·설명·가격을 확인합니다. ③ 구매 신청을 누르고 실제 입금자명을 입력합니다. ④ 안내된 계좌로 금액을 보내고, 관리자 확인이 끝날 때까지 기다립니다. ⑤ 신청 내역에서 승인 완료를 확인한 뒤 다운로드를 누릅니다.'],
-      ['입금과 파일 제공 원리', '입금자명은 자동 결제나 자동 입금 확인을 위한 정보가 아닙니다. 관리자가 토스 입금 내역과 신청 정보를 직접 대조하기 위한 정보입니다. 관리자가 입금을 확인해 신청을 승인하면 해당 자료의 다운로드 권한이 생성됩니다. 파일은 공개 웹 주소가 아닌 비공개 저장소에 보관되며, 승인된 계정만 다운로드할 수 있습니다.'],
-      ['자료 이용 전 확인할 점', '자료를 신청하기 전에 과목, 학기, 시험 종류, 단원 및 범위를 반드시 확인하세요. 파일 설명과 실제 PDF의 범위가 본인이 찾는 내용과 일치하는지 확인하고, 범위가 불분명하면 입금 전에 관리자에게 문의해 주세요.'],
-      ['주의사항', '입금자명과 실제 송금자명이 다르면 확인이 늦어질 수 있습니다. 신청 후 중복 신청하지 말고 승인 상태를 확인해 주세요. 자료는 개인 학습 목적으로 이용하고, 원작자의 허가 없이 재배포하거나 외부에 공유하지 마세요.']
+
+    const tabs = make('div', 'help-tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', '도움말 항목');
+
+    const content = make('div', 'help-dialog-content');
+    const helpData = [
+      {
+        id: 'overview', label: '개요',
+        sections: [
+          { title: 'YOLUCYKA는 어떤 사이트인가요?', paragraphs: [
+            'YOLUCYKA는 학습 자료를 과목별로 정리하고, 필요한 PDF를 신청한 뒤 관리자의 입금 확인을 거쳐 내려받을 수 있도록 만든 자료 공유 사이트입니다. 자료를 찾고 신청하는 과정을 한곳에서 이용할 수 있도록 구성했습니다.'
+          ]},
+          { title: '사이트는 어떤 시스템으로 작동하나요?', paragraphs: [
+            '① GitHub Pages는 index.html과 JavaScript, CSS 등 사이트 화면을 인터넷에 보여주는 역할을 합니다. GitHub 저장소에는 사이트 코드만 배포하며, 판매·신청하는 PDF 원본은 공개 저장소에 올리지 않습니다.',
+            '② Google 로그인은 Supabase Auth의 Google OAuth 연동으로 처리됩니다. 로그인하면 Supabase가 사용자 세션과 인증 토큰을 발급하고, 사이트는 이 토큰을 이용해 본인 주문이나 다운로드 요청을 보냅니다.',
+            '③ Supabase Database(PostgreSQL)에는 자료 정보(products), 신청 정보(orders), 다운로드 권한(download_entitlements), 관리자 계정(admin_users)이 저장됩니다. 화면에 표시되는 과목·자료명·설명·가격은 products 테이블에서 읽어 옵니다.',
+            '④ PDF 원본은 공개 URL이 없는 비공개 Supabase Storage의 pdf-files 버킷에 보관됩니다. 따라서 자료 목록을 볼 수 있다는 이유만으로 PDF 파일까지 누구나 열 수 있는 구조가 아닙니다.',
+            '⑤ Edge Functions는 서버에서 실행되는 기능입니다. create-order는 신청을 접수하고, admin-manage-orders는 관리자의 승인·반려를 처리하며, download-pdf는 로그인과 다운로드 권한을 확인한 뒤 PDF를 전달합니다. 서버 전용 비밀 키는 브라우저 코드에 넣지 않습니다.'
+          ]}
+        ]
+      },
+      {
+        id: 'download', label: '다운로드 가이드',
+        sections: [
+          { title: '1. 로그인하고 자료 찾기', paragraphs: [
+            '오른쪽 위 Google 로그인 버튼으로 로그인합니다. 로그인 후 2번 페이지에서 과목을 선택하면 해당 과목에 등록된 자료 목록이 표시됩니다. 자료명, 설명, 가격을 확인하고 필요한 자료인지 먼저 살펴보세요.'
+          ]},
+          { title: '2. 구매 신청하기', paragraphs: [
+            '원하는 자료의 구매 신청을 누르고 실제 송금에 사용할 입금자명을 입력한 뒤 신청하기를 누릅니다. 이때 브라우저는 Supabase의 create-order Edge Function에 자료 ID와 입금자명을 전달합니다.',
+            'create-order는 로그인 토큰을 검증하고, 자료가 현재 판매 중인지 확인합니다. 같은 계정에 동일 자료의 입금 확인 대기 신청이 이미 있는지도 검사한 다음, 문제가 없으면 orders 테이블에 대기(pending) 상태의 신청을 기록합니다. 이 단계는 신청 접수일 뿐, 결제가 완료되거나 다운로드 권한이 생긴 것은 아닙니다.'
+          ]},
+          { title: '3. 입금 확인과 승인 기다리기', paragraphs: [
+            '신청 후 안내받은 계좌 정보로 정확한 금액을 송금합니다. 사이트의 내 신청 내역에서 입금 확인 대기 상태인지 확인할 수 있습니다. 관리자가 실제 입금 내역과 신청 정보를 대조한 뒤 승인해야 다음 단계로 넘어갈 수 있습니다.'
+          ]},
+          { title: '4. 승인 후 PDF 받기', paragraphs: [
+            '관리자가 승인하면 orders의 상태가 승인 완료(approved)로 바뀌고, download_entitlements 테이블에 해당 계정·자료에 대한 다운로드 권한이 생성됩니다. 내 신청 내역에 다운로드 버튼이 나타나면 이를 누릅니다.',
+            '사이트는 Supabase 로그인 세션의 인증 토큰을 첨부해 download-pdf Edge Function에 자료 ID를 보냅니다. 서버는 토큰으로 사용자를 확인하고, 해당 자료의 비공개 Storage 파일을 찾은 다음 consume_download_entitlement 데이터베이스 함수를 호출해 아직 사용하지 않은 권한인지 원자적으로 확인·소진합니다.',
+            '권한 확인에 성공한 경우에만 서버가 비공개 Storage에서 PDF를 읽어 브라우저에 파일로 전달합니다. 공개 다운로드 주소를 사용자에게 노출하는 방식이 아니며, 현재 권한은 1회 다운로드 방식입니다.'
+          ]}
+        ]
+      },
+      {
+        id: 'payment', label: '입금 방식',
+        sections: [
+          { title: '입금자명을 왜 입력하나요?', paragraphs: [
+            '입금자명은 자동 결제용 정보가 아닙니다. 신청 기록에 실제 송금자 이름을 남겨 관리자가 토스 등에서 확인한 입금 내역과 대조하기 위한 정보입니다. 신청할 때 입력한 이름과 실제 송금자명이 일치해야 확인이 빠릅니다.'
+          ]},
+          { title: '토스와 사이트가 자동으로 연결되어 있나요?', paragraphs: [
+            '현재 사이트에는 토스 결제 API, 은행 계좌 조회 API 또는 자동 입금 확인 웹훅이 연결되어 있지 않습니다. 토스는 관리자가 입금 내역을 직접 확인하는 데 사용하는 별도 앱이며, 사이트가 토스 계좌를 자동 조회하거나 결제를 자동 승인하지 않습니다.',
+            '사이트의 신청 기록에는 자료 ID, 사용자 계정, 입금자명, 자료 가격, 신청 시각과 처리 상태가 저장됩니다. 관리자는 관리자 패널의 대기 신청 목록에서 자료명·입금자명·금액·신청자 정보를 확인하고, 실제 입금 내역과 직접 비교합니다.'
+          ]},
+          { title: '관리자 승인 뒤에는 어떻게 되나요?', paragraphs: [
+            '입금이 확인되면 관리자가 신청을 승인합니다. 이 작업은 admin-manage-orders Edge Function에서 관리자 로그인 토큰과 admin_users 등록 여부를 확인한 뒤 실행됩니다. 승인 과정에서 신청 상태를 approved로 변경하고, 해당 사용자와 자료에 연결된 다운로드 권한을 새로 만듭니다.',
+            '입금이 확인되지 않거나 금액·이름이 일치하지 않으면 승인이 보류될 수 있습니다. 입금자명이 다르거나 다른 사람 이름으로 송금했다면 임의로 다시 신청하기보다 관리자에게 먼저 알려 주세요.'
+          ]},
+          { title: '입금 안내가 보이지 않는다면', paragraphs: [
+            '현재 구매 신청 창은 입금자명을 접수하는 기능이며, 계좌번호나 송금용 QR을 자동으로 표시하거나 송금을 실행하지 않습니다. 별도로 안내받은 계좌 정보가 없다면 임의로 송금하지 말고 관리자에게 먼저 문의하세요.'
+          ]}
+        ]
+      },
+      {
+        id: 'caution', label: '유의사항',
+        sections: [
+          { title: '자료 범위를 반드시 확인하세요', paragraphs: [
+            '입금하기 전에 과목뿐 아니라 학기, 학년, 시험 종류, 교과서·교재, 단원명과 세부 범위를 확인하세요. 같은 과목이라도 학교나 시험에 따라 진도와 범위가 다를 수 있습니다. 자료 설명만으로 범위가 분명하지 않다면 입금 전에 관리자에게 확인하는 것이 좋습니다.'
+          ]},
+          { title: '신청과 입금 시 주의할 점', paragraphs: [
+            '입금자명은 실제 송금자명과 동일하게 입력하고, 신청 화면에 표시된 자료 가격과 송금 금액을 다시 확인하세요. 동일 자료의 대기 중인 신청이 있으면 중복 신청이 제한됩니다. 신청 상태가 바뀌기 전에 여러 번 신청하거나 반복 송금하지 마세요.',
+            '송금 정보가 잘못되었거나 입금자명이 다르면 자동으로 해결되지 않습니다. 관리자에게 신청한 자료명, 입력한 입금자명과 실제 송금자명을 알려 확인을 요청하세요.'
+          ]},
+          { title: '다운로드와 파일 보관', paragraphs: [
+            '현재 다운로드 권한은 1회 사용 방식입니다. 다운로드 버튼을 누르기 전에 로그인한 계정과 자료를 확인하고, 다운로드가 끝난 PDF는 본인 기기에 안전하게 보관하세요. 권한이 사용된 뒤 파일이 정상적으로 저장되지 않았다면 임의로 새 신청을 만들지 말고 관리자에게 문의하세요.'
+          ]},
+          { title: '저작권과 개인정보', paragraphs: [
+            '자료는 허용된 개인 학습 목적에 맞게 이용하고, 원작자나 관리자의 허가 없이 PDF를 재배포하거나 외부에 공유하지 마세요. 입금자명 외에 불필요한 개인정보나 금융 비밀번호·인증번호를 사이트나 다른 사람에게 전달하지 마세요.'
+          ]}
+        ]
+      }
     ];
-    for (const [title, text] of sections) {
-      const block = make('section', 'help-section');
-      block.append(make('h3', '', title), make('p', '', text));
-      body.append(block);
+
+    const renderTab = (selectedId) => {
+      for (const tab of helpData) {
+        const button = tabs.querySelector('[data-help-tab="' + tab.id + '"]');
+        const selected = tab.id === selectedId;
+        button.setAttribute('aria-selected', selected ? 'true' : 'false');
+        button.tabIndex = selected ? 0 : -1;
+        button.classList.toggle('active', selected);
+      }
+      content.replaceChildren();
+      const selectedTab = helpData.find(tab => tab.id === selectedId);
+      for (const section of selectedTab.sections) {
+        const block = make('section', 'help-section');
+        block.append(make('h3', '', section.title));
+        for (const paragraph of section.paragraphs) {
+          block.append(make('p', '', paragraph));
+        }
+        content.append(block);
+      }
+      content.scrollTop = 0;
+    };
+
+    for (const tab of helpData) {
+      const button = make('button', 'help-tab', tab.label);
+      button.type = 'button';
+      button.id = 'help-tab-' + tab.id;
+      button.dataset.helpTab = tab.id;
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-controls', 'help-panel');
+      button.setAttribute('aria-selected', 'false');
+      button.addEventListener('click', () => renderTab(tab.id));
+      button.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const current = helpData.findIndex(item => item.id === tab.id);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? helpData.length - 1 :
+          (current + (event.key === 'ArrowRight' ? 1 : -1) + helpData.length) % helpData.length;
+        const nextButton = tabs.querySelector('[data-help-tab="' + helpData[next].id + '"]');
+        nextButton.focus();
+        renderTab(helpData[next].id);
+      });
+      tabs.append(button);
     }
-    shell.append(head, body);
+
+    content.id = 'help-panel';
+    content.setAttribute('role', 'tabpanel');
+    content.setAttribute('aria-labelledby', 'help-tab-overview');
+    shell.append(head, tabs, content);
     d.append(shell);
     d.addEventListener('click', event => { if (event.target === d) d.close(); });
     document.body.append(d);
+    renderTab('overview');
   }
-  d.showModal();
+  if (!d.open) d.showModal();
 }
 function animateProductCards() {
   const cards = [...grid.querySelectorAll('.card.reveal')];
@@ -260,17 +376,32 @@ function ensureStyles() {
     .admin-dialog-body::-webkit-scrollbar-thumb{background:#41485b;border-radius:99px}
     @media(max-width:600px){.admin-dialog{width:96vw;max-height:92vh}.admin-dialog-body{padding:14px}.admin-dialog-head{padding:14px}.admin-panel-section{padding:14px}.admin-product-row{align-items:flex-start;flex-direction:column}}
     .help-icon{width:clamp(100px,min(11vw,22vh),210px);aspect-ratio:1;flex:none;align-self:center;border-radius:50%;display:grid;place-items:center;background:#17171712;color:#171717;font-size:clamp(70px,8vw,130px);font-weight:800}
-    .help-dialog{border:0;border-radius:20px;padding:0;width:min(92vw,720px);max-height:85vh;box-shadow:0 24px 90px #0005}
-    .help-dialog::backdrop{background:#1119;backdrop-filter:blur(5px)}
-    .help-dialog-inner{background:#fff;border-radius:20px;overflow:hidden;max-height:85vh;display:flex;flex-direction:column}
-    .help-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #eee}
-    .help-dialog-head h2{font-size:22px;margin:0;text-align:left}
-    .help-close{border:0;border-radius:9px;padding:9px 13px;background:#eee;cursor:pointer}
-    .help-dialog-content{padding:8px 22px 22px;overflow:auto}
-    .help-section{padding:13px 0;border-bottom:1px solid #eee}
-    .help-section h3{margin:0 0 7px;font-size:16px}
-    .help-section p{margin:0;color:#555;line-height:1.75;font-size:14px}
-    @media(max-width:600px){.help-dialog{width:94vw}.help-dialog-content{padding:8px 16px 18px}}
+    .help-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;border:0;border-radius:22px;padding:0;width:min(92vw,780px);max-width:780px;max-height:86vh;box-shadow:0 28px 100px #0007;overflow:hidden}
+    .help-dialog::backdrop{background:#101018b8;backdrop-filter:blur(7px)}
+    .help-dialog-inner{background:#fff;border-radius:22px;overflow:hidden;max-height:86vh;display:flex;flex-direction:column}
+    .help-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #eee;flex:none}
+    .help-dialog-head h2{font-size:23px;margin:0;text-align:left}
+    .help-close{border:0;border-radius:9px;padding:9px 14px;background:#eee;cursor:pointer}
+    .help-tabs{display:flex;gap:7px;padding:12px 20px;border-bottom:1px solid #eee;background:#fafafa;flex:none}
+    .help-tab{flex:1;min-width:0;border:1px solid transparent;border-radius:10px;padding:11px 8px;background:transparent;color:#666;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap}
+    .help-tab:hover{background:#f0eff5}
+    .help-tab.active{background:#171717;color:#fff;border-color:#171717}
+    .help-tab:focus-visible,.help-close:focus-visible{outline:3px solid #8a2bff;outline-offset:2px}
+    .help-dialog-content{padding:10px 26px 26px;overflow:auto;overscroll-behavior:contain}
+    .help-section{padding:17px 0;border-bottom:1px solid #eee}
+    .help-section:last-child{border-bottom:0}
+    .help-section h3{margin:0 0 10px;font-size:17px;font-weight:800;color:#171717}
+    .help-section p{margin:0 0 10px;color:#50505a;line-height:1.85;font-size:14px;word-break:keep-all}
+    .help-section p:last-child{margin-bottom:0}
+    @media(max-width:600px){
+      .help-dialog{width:94vw;max-height:88vh}
+      .help-dialog-inner{max-height:88vh}
+      .help-dialog-head{padding:16px}
+      .help-tabs{gap:4px;padding:9px 8px}
+      .help-tab{font-size:12px;padding:10px 3px}
+      .help-dialog-content{padding:8px 17px 20px}
+      .help-section p{font-size:13px}
+    }
     @media(max-width:600px){.order-row{align-items:flex-start;flex-direction:column}.my-orders{padding:16px}}
   `;
   document.head.append(style);
