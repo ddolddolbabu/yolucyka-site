@@ -3,7 +3,7 @@ import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase.js'
 
 export const listProducts = () => supabase
   .from('products')
-  .select('id, name, description, price, is_active, created_at')
+  .select('id, name, description, price, subject, is_active, created_at')
   .eq('is_active', true)
   .order('created_at', { ascending: true });
 
