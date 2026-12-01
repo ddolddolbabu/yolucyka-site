@@ -184,7 +184,7 @@ function openHelpDialog() {
             'PDF 원본은 Supabase Storage의 비공개 버킷인 pdf-files에 저장됩니다. 비공개 버킷은 파일 경로를 알고 있더라도 공개 주소만으로 파일을 내려받을 수 없도록 구성됩니다. products 테이블에는 PDF 자체가 아니라 상품명, 설명, 가격, 과목, 활성화 여부와 Storage 내부 경로(storage_path)가 기록됩니다.',
             '관리자가 PDF를 등록하면 admin-upload-pdfs Edge Function이 관리자 계정을 확인하고 파일 형식과 크기를 검사합니다. PDF 파일의 실제 서명도 확인한 뒤 비공개 버킷에 업로드하고, 업로드된 경로와 상품 정보를 products 테이블에 저장합니다. 현재 함수는 한 번에 최대 20개 파일을 처리하며 파일당 크기 제한을 적용합니다.',
             '다운로드 요청이 승인되면 download-pdf 함수가 비공개 Storage에서 해당 경로의 파일을 가져와 PDF 응답으로 전달합니다. 브라우저는 응답을 Blob으로 받아 다운로드를 시작합니다. 사용자는 파일의 실제 Storage 경로를 직접 다루지 않으며, 서버가 인증과 권한 검사를 통과시킨 요청에 대해서만 파일 데이터를 반환합니다.',
-            'YOLUCYKA에는 별도의 개인 서버 컴퓨터나 상시 실행 중인 Node.js 웹 서버가 없습니다. 정적 화면은 GitHub Pages가 제공하고, 데이터베이스·인증·파일 저장은 Supabase가 담당합니다. 서버에서 실행해야 하는 주문 생성, 관리자 작업, 업로드, 다운로드 검사는 Supabase Edge Functions에서 처리합니다.'
+            'YOLUCYKA에는 별도의 개인 서버 컴퓨터나 상시 실행 중인 Node.js 웹 서버가 없습니다. 정적 화면은 GitHub Pages가 제공하고, 데이터베이스·인증·파일 저장은 Supabase가 담당합니다. 서버에서 실행해야 하는 주문 생성, 관리자 작업, 업로드, 다운로드 검사는 Supabase Edge Functions에서 처리합니다.',
             '데이터베이스에는 Row Level Security(RLS) 정책도 적용되어 있습니다. 일반 사용자는 활성화된 상품 정보만 조회할 수 있고, orders와 download_entitlements에서는 user_id가 현재 로그인 사용자의 ID와 일치하는 행만 조회할 수 있습니다. 관리자 기능은 브라우저에 관리자 비밀 키를 두지 않고, Edge Function 안에서 서버 전용 키를 사용하되 요청자의 로그인 여부와 admin_users 등록 여부를 먼저 확인한 뒤 처리합니다.'
           ]},
           { title: '사이트 디자인과 프론트엔드 구성', paragraphs: [
@@ -425,8 +425,8 @@ function ensureStyles() {
     .help-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #eee;flex:none}
     .help-dialog-head h2{font-size:23px;margin:0;text-align:left}
     .help-close{border:0;border-radius:9px;padding:9px 14px;background:#eee;cursor:pointer}
-    .help-tabs{display:flex;gap:7px;padding:12px 20px;border-bottom:1px solid #eee;background:#fafafa;flex:none}
-    .help-tab{flex:1;min-width:0;border:1px solid transparent;border-radius:10px;padding:11px 8px;background:transparent;color:#666;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap}
+    .help-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:7px;padding:12px 20px;border-bottom:1px solid #eee;background:#fafafa;flex:none;min-width:0}
+    .help-tab{width:100%;min-width:0;min-height:42px;border:1px solid transparent;border-radius:10px;padding:9px 7px;background:transparent;color:#666;font:700 14px/1.35 "Noto Sans KR",sans-serif;cursor:pointer;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
     .help-tab:hover{background:#f0eff5}
     .help-tab.active{background:#171717;color:#fff;border-color:#171717}
     .help-tab:focus-visible,.help-close:focus-visible{outline:3px solid #8a2bff;outline-offset:2px}
@@ -441,8 +441,8 @@ function ensureStyles() {
       .help-dialog{width:94vw;max-height:88vh}
       .help-dialog-inner{max-height:88vh}
       .help-dialog-head{padding:12px 16px}
-      .help-tabs{gap:4px;padding:7px 8px}
-      .help-tab{font-size:12px;padding:8px 3px}
+      .help-tabs{grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:5px;padding:8px 10px}
+      .help-tab{font-size:12px;min-height:38px;padding:8px 5px}
       .help-dialog-content{padding:14px 16px 38px}
       .help-dialog .help-section{min-height:0!important;height:auto!important;padding:0;margin:0 0 4.5em;border:0!important}
       .help-dialog .help-section:last-child{margin-bottom:0}
