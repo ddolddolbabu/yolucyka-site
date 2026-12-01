@@ -498,7 +498,7 @@ async function renderOrders() {
 
   const heading = make('h3', '', '내 신청 내역');
   if (error) {
-    console.error('[orders]', error || entitlementError);
+    console.error('[orders]', error);
     panel.replaceChildren(heading, make('p', '', '신청 내역을 불러오지 못했습니다.'));
     return;
   }
