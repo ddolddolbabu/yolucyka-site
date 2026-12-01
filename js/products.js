@@ -83,7 +83,7 @@ function renderSubjectDetail() {
   const top = make('div', 'subject-detail-head');
   const back = make('button', 'subject-back', '← 과목 목록');
   back.type = 'button';
-  back.addEventListener('click', () => { location.href = location.pathname; });
+  back.addEventListener('click', () => { location.href = 'index.html'; });
   top.append(back, make('p', 'subject-count', '자료 ' + items.length + '개'));
 
   const layout = make('div', 'subject-detail-layout');
@@ -326,7 +326,7 @@ function renderProducts() {
     card.append(make('p', 'subject-price', '3,000원'));
     const button = make('button', 'dl', '선택하기');
     button.type = 'button';
-    button.addEventListener('click', () => { location.href = location.pathname + '?subject=' + encodeURIComponent(subject); });
+    button.addEventListener('click', () => { location.href = 'subject.html?subject=' + encodeURIComponent(subject); });
     card.append(button);
     grid.append(card);
   }
@@ -661,7 +661,7 @@ function ensureStyles() {
     #files .grid .subject-card>.dl:hover{background:#353535!important;color:#fff!important;border-color:#353535!important}
     body.dark #files .grid .subject-card>.dl{background:#fff!important;color:#171717!important;border-color:#fff!important}
     body.dark #files .grid .subject-card>.dl:hover{background:#d9d9d9!important;color:#171717!important;border-color:#d9d9d9!important}
-    #files .grid .help-launch{grid-column:3!important;grid-row:2!important}
+    #files .grid .help-launch{grid-column:3!important;grid-row:2!important;position:relative;margin-bottom:24px!important}\n    #files .grid .help-launch::after{content:'도움말';position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font:400 13px 'Noto Sans KR',sans-serif;color:inherit;white-space:nowrap;background:transparent}
     @media(max-width:900px){#files .grid .help-launch{grid-column:2!important;grid-row:3!important}}
     @media(max-width:600px){#files .grid .help-launch{grid-column:1!important;grid-row:auto!important;justify-self:end!important}}
   `;
