@@ -61,15 +61,16 @@ function subjectIcon(subject) {
 }
 function productCard(product) {
   const card = make('article', 'card product-card');
-  const info = make('div', 'ct');
-  info.append(make('h3', '', product.name));
-  info.append(make('p', '', product.description || 'PDF 학습 자료'));
-  info.append(make('p', 'product-price', won(product.price)));
-  const button = make('button', 'dl', currentUser ? '구매 신청' : '로그인 후 신청');
+  card.append(make('h3', 'product-card-title', product.name));
+  card.append(make('p', 'product-card-description', product.description || 'PDF 학습 자료'));
+  const icon = subjectIcon(getSubject(product));
+  icon.classList.add('product-card-icon');
+  card.append(icon);
+  card.append(make('p', 'product-price', won(product.price)));
+  const button = make('button', 'dl product-order-button', currentUser ? '구매 신청' : '로그인 후 신청');
   button.type = 'button';
   button.addEventListener('click', () => openOrderDialog(product));
-  info.append(button);
-  card.append(info, subjectIcon(getSubject(product)));
+  card.append(button);
   return card;
 }
 function renderSubjectDetail() {
@@ -271,6 +272,7 @@ function renderProducts() {
   for (const subject of SUBJECTS) {
     const count = products.filter(product => (getSubject(product)) === subject).length;
     const card = make('article', 'card subject-card');
+    card.dataset.subject = subject;
     card.append(make('h3', '', subject));
     card.append(make('p', '', '자료 ' + count + '개'));
     card.append(subjectIcon(subject));
@@ -281,17 +283,12 @@ function renderProducts() {
     card.append(button);
     grid.append(card);
   }
-  const helpCard = make('article', 'card subject-card help-card');
-  helpCard.append(make('h3', '', '도움말'));
-  helpCard.append(make('p', '', '이용 방법과 안내 사항'));
-  const helpIcon = make('div', 'help-icon', '?');
-  helpCard.append(helpIcon);
-  helpCard.append(make('p', 'subject-price', '사이트 이용 안내'));
-  const helpButton = make('button', 'dl', '선택하기');
+  const helpButton = make('button', 'help-launch', '?');
   helpButton.type = 'button';
+  helpButton.setAttribute('aria-label', '도움말 열기');
+  helpButton.title = '도움말';
   helpButton.addEventListener('click', openHelpDialog);
-  helpCard.append(helpButton);
-  grid.append(helpCard);
+  grid.append(helpButton);
   const unclassified = products.filter(product => (getSubject(product)) === '미분류');
   if (unclassified.length) {
     const note = make('p', 'product-empty', '과목이 지정되지 않은 자료가 ' + unclassified.length + '개 있습니다. 관리자에게 문의해 주세요.');
@@ -520,6 +517,50 @@ function ensureStyles() {
     @media(prefers-reduced-motion:reduce){
       #files .grid .subject-card,.subject-card .dl{transition:none}
     }
+
+    /* 상세 자료 카드: 3:4 비율과 고정된 정보 배치 */
+    #files .subject-product-list{gap:34px 36px;align-items:start}
+    #files .subject-product-list .product-card{
+      position:relative;box-sizing:border-box;display:block;min-height:0;
+      width:100%;aspect-ratio:3/4;padding:28px 30px;
+      border-radius:22px;overflow:hidden;
+      box-shadow:0 8px 24px rgba(20,24,35,.07);
+    }
+    .product-card-title{position:relative;z-index:2;margin:0 0 9px;font-size:clamp(18px,1.8vw,24px);line-height:1.4;font-weight:800;color:#20232a}
+    .product-card-description{position:relative;z-index:2;margin:0;color:#858a94;font-size:14px;line-height:1.55;font-weight:400}
+    .product-card-icon{position:absolute!important;left:50%;top:50%;width:min(42%,190px)!important;height:auto!important;aspect-ratio:1;transform:translate(-50%,-50%);align-self:auto!important}
+    .product-card-icon svg{inset:0;width:100%;height:100%;stroke-width:5}
+    .product-price{position:absolute;left:30px;bottom:92px;margin:0!important;font-size:16px;font-weight:800;color:#171717!important}
+    .product-order-button{position:absolute;right:30px;bottom:28px;width:auto!important;min-width:132px;height:44px!important;margin:0!important;padding:0 20px!important;border-radius:11px!important;background:#fff!important;color:#171717!important;border:1px solid #171717!important;font:400 14px "Noto Sans KR",sans-serif!important;letter-spacing:.04em;transition:background .18s ease,color .18s ease,border-color .18s ease!important}
+    .product-order-button:hover{background:#ededed!important;color:#171717!important;border-color:#171717!important;transform:none!important;box-shadow:none!important}
+    body.dark #files .subject-product-list .product-card{background:#11121b!important;border-color:#30303e!important;color:#f4f3fa!important}
+    body.dark .product-card-title{color:#f4f3fa!important}
+    body.dark .product-card-description{color:#a4a3b2!important}
+    body.dark .product-price{color:#f4f3fa!important}
+    body.dark .product-card-icon svg{stroke:#c9b8ff!important}
+    body.dark .product-order-button{background:#eeeaff!important;color:#171322!important;border-color:#eeeaff!important}
+    body.dark .product-order-button:hover{background:#d9d3e8!important;color:#171322!important;border-color:#d9d3e8!important}
+    @media(max-width:700px){
+      #files .subject-product-list{grid-template-columns:1fr;gap:26px}
+      #files .subject-product-list .product-card{padding:22px 22px}
+      .product-price{left:22px;bottom:82px}
+      .product-order-button{right:22px;bottom:22px}
+    }
+    /* 도움말은 과목 카드 대신 독립된 원형 버튼 */
+    #files .grid .help-launch{
+      grid-column:1/-1;justify-self:center;align-self:center;
+      width:clamp(112px,15vw,156px);height:clamp(112px,15vw,156px);
+      border:0;border-radius:50%;background:#aeb2ba;color:#fff;
+      display:grid;place-items:center;font:500 clamp(42px,5vw,62px)/1 "Noto Sans KR",sans-serif;
+      cursor:pointer;box-shadow:0 5px 16px rgba(20,24,35,.12);
+      transition:filter .18s ease,transform .18s ease;
+    }
+    #files .grid .help-launch:hover{filter:brightness(.94);transform:none}
+    body.dark #files .grid .help-launch{background:#d5d7dc;color:#454852}
+    body.dark #files .grid .help-launch:hover{filter:brightness(.92)}
+    body.dark #files .grid .subject-card[data-subject="정보"]>.ic svg{stroke:#d4d6dc!important}
+    @media(max-width:700px){#files .grid .help-launch{width:116px;height:116px}}
+
   `;
   document.head.append(style);
 }
