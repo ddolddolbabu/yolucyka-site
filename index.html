@@ -76,6 +76,61 @@ h2 path{stroke-dasharray:1;stroke-dashoffset:1;fill:none;stroke:var(--r);stroke-
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 @media(max-width:600px){.a-t{display:none}.a-btn{height:34px;padding:0 16px;font-size:14px}}
 
+/* ===== Smooth theme morph: individual surfaces and objects ===== */
+html{color-scheme:light}
+body{
+  background-color:#fff;
+  transition:background-color .85s cubic-bezier(.22,.61,.36,1),color .65s ease;
+}
+body.dark{color-scheme:dark}
+body,body *:not(img):not(svg):not(path):not(video){
+  transition-property:color,background-color,border-color,box-shadow,text-shadow,fill,stroke;
+  transition-duration:.68s;
+  transition-timing-function:cubic-bezier(.22,.61,.36,1);
+}
+body .d{
+  opacity:1;
+  visibility:visible;
+  transition:opacity .52s ease,background-color .8s ease,border-color .8s ease;
+}
+body.dark .d{
+  opacity:0;
+  visibility:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 16%,#e8e2ffb0 50%,transparent 100%),
+    radial-gradient(1px 1px at 22% 42%,#cbbcff99 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 38% 12%,#fff9 50%,transparent 100%),
+    radial-gradient(1px 1px at 57% 28%,#d8ceff99 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 73% 14%,#fff9 50%,transparent 100%),
+    radial-gradient(1px 1px at 88% 38%,#d8ceff99 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 14% 76%,#fff9 50%,transparent 100%),
+    radial-gradient(1px 1px at 49% 83%,#cbbcff99 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 72%,#fff9 50%,transparent 100%),
+    radial-gradient(1px 1px at 94% 91%,#d8ceff99 50%,transparent 100%);
+  transition:opacity .9s ease;
+}
+body.dark::before{opacity:1}
+body::after{opacity:0;transition:opacity .8s ease}
+body.dark::after{opacity:.8}
+body.dark .site,body.dark h1,body.dark #files h2,body.dark .lead,body.dark .note,
+body.dark #files .subject-card h3,body.dark #files .subject-card p,
+body.dark #files .subject-card .subject-price{
+  transition:color .7s ease,text-shadow .7s ease,background-color .7s ease;
+}
+body.dark .tabw img{transition:filter .8s ease}
+@media(max-width:600px){
+  body::before{background-size:100% 100%}
+  body::after{top:28%;left:60%}
+}
+
 /* ===== YOLUCYKA redesign: hierarchy, theme and responsive cards ===== */
 .en{font-size:clamp(10px,.78vw,14px);font-weight:500;letter-spacing:.14em;color:#777;margin-bottom:18px}
 h1{font-size:clamp(42px,4.65vw,82px);line-height:1.12;letter-spacing:-.055em}
@@ -133,14 +188,9 @@ body.dark .subject-count{color:#a4a3b2}
 body.dark::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 8% 16%,#e8e2ffb0 50%,transparent 100%),radial-gradient(1px 1px at 22% 42%,#cbbcff99 50%,transparent 100%),radial-gradient(1.5px 1.5px at 38% 12%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 57% 28%,#d8ceff99 50%,transparent 100%),radial-gradient(1.5px 1.5px at 73% 14%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 88% 38%,#d8ceff99 50%,transparent 100%),radial-gradient(1px 1px at 14% 76%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 49% 83%,#cbbcff99 50%,transparent 100%),radial-gradient(1.5px 1.5px at 82% 72%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 94% 91%,#d8ceff99 50%,transparent 100%);background-size:100% 100%}
 body.dark::after{content:"";position:fixed;top:17%;left:70%;width:115px;height:1px;z-index:0;pointer-events:none;transform:rotate(-24deg);transform-origin:right;background:linear-gradient(90deg,transparent,#cbbcff,#fff);filter:drop-shadow(0 0 5px #b49aff);opacity:.8;animation:shooting-star 8s ease-in-out infinite}
 @keyframes shooting-star{0%,72%,100%{opacity:0;translate:90px -45px}76%{opacity:.85}82%{opacity:0;translate:-70px 35px}}
-#theme-wipe{position:fixed;inset:0;z-index:200;pointer-events:none;background:#050509;transform:scaleX(0);transform-origin:left}
-#theme-wipe.light{background:#fff;transform-origin:left}
-#theme-wipe.run{animation:theme-wipe .62s cubic-bezier(.76,0,.24,1) forwards}
-@keyframes theme-wipe{0%{transform:scaleX(0)}45%{transform:scaleX(1)}100%{transform:scaleX(0);transform-origin:right}}
 @media(max-width:900px){#files .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}#files .card.subject-card{min-height:230px}}
 @media(max-width:600px){.auth{top:14px;right:14px;gap:7px}.theme-toggle{width:68px;height:34px}.theme-knob{width:26px;height:26px}.a-btn{height:34px;padding:0 12px;font-size:12px}#files{padding-left:20px;padding-right:20px}#files .grid{grid-template-columns:1fr;width:min(100%,390px)}#files .card.subject-card{min-height:215px;padding:20px}.site{top:24px;font-size:18px}.logo{top:18px;width:48px}.txt{padding-top:120px}body.dark::after{top:28%;left:60%}}
-@media(max-width:600px){#theme-wipe.run{animation-name:theme-wipe-vertical}@keyframes theme-wipe-vertical{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:bottom}}}
-@media(prefers-reduced-motion:reduce){.theme-knob,#theme-wipe.run,body.dark::after{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.theme-knob,body::before,body::after,.d{animation:none!important;transition:none!important}}
 
 </style></head><body>
 <main id="m"><div class="d" style="width:300px;height:300px;right:3vw;top:3vh;border:6px solid var(--p)"></div><div class="d" style="width:clamp(90px,9vw,150px);aspect-ratio:1;left:47vw;top:56vh;background:var(--b)"></div><div class="d" style="width:110px;height:110px;left:50vw;top:12vh;background:var(--r)"></div><div class="d" style="width:80px;height:80px;right:4vw;top:82vh;background:var(--p)"></div><div class="d" style="width:56px;height:56px;left:36vw;top:84vh;border:5px solid var(--b)"></div><div class="d" style="width:300px;height:18px;left:3vw;top:87vh;border-radius:0;background:var(--r);transform:rotate(-20deg)"></div><div class="d" style="width:520px;height:5px;right:9vw;top:9vh;border-radius:0;background:var(--p);transform:rotate(-18deg)"></div><div class="d" style="width:150px;height:150px;left:6vw;top:104vh;border:6px solid var(--b)"></div><div class="d" style="width:34px;height:34px;left:52vw;top:104vh;background:var(--r)"></div><div class="d" style="width:280px;height:280px;right:2vw;top:116vh;border:7px solid var(--r)"></div><div class="d" style="width:70px;height:70px;right:9vw;top:124vh;background:var(--b)"></div><div class="d" style="width:380px;height:14px;left:4vw;top:130vh;border-radius:0;background:var(--b);transform:rotate(-38deg)"></div><div class="d" style="width:520px;height:520px;right:0;bottom:0;background:radial-gradient(circle,#1747FF33,transparent 70%)"></div><div class="d" style="width:520px;height:520px;left:0;bottom:0;background:radial-gradient(circle,#FF2A4D2e,transparent 70%)"></div><div class="d" style="width:150px;height:150px;left:5vw;bottom:40px;border:6px solid var(--b)"></div><div class="d" style="width:46px;height:46px;right:11vw;bottom:60px;background:var(--p)"></div><div class="d" style="inset:0;border-radius:0;background-image:radial-gradient(#8A2BFF33 2.5px,transparent 3px);background-size:34px 34px;-webkit-mask-image:linear-gradient(135deg,#000,transparent 30%,transparent 70%,#000);mask-image:linear-gradient(135deg,#000,transparent 30%,transparent 70%,#000)"></div><section id="home">
@@ -188,18 +238,9 @@ if(down&&y>vh*TH)go(top);else if(!down&&y<top-vh*TH)go(0)},{passive:true});
 (() => {
   const button = document.getElementById('theme-toggle');
   if (!button) return;
-  const wipe = document.createElement('div');
-  wipe.id = 'theme-wipe';
-  document.body.append(wipe);
-  const apply = (dark, animate = false) => {
+  const apply = dark => {
     const next = !!dark;
-    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      wipe.className = next ? '' : 'light';
-      void wipe.offsetWidth;
-      wipe.classList.add('run');
-      setTimeout(() => { document.body.classList.toggle('dark', next); }, 280);
-      wipe.addEventListener('animationend', () => { wipe.className = ''; }, { once: true });
-    } else document.body.classList.toggle('dark', next);
+    document.body.classList.toggle('dark', next);
     button.setAttribute('aria-pressed', String(next));
     button.setAttribute('aria-label', next ? '라이트 테마로 전환' : '다크 테마로 전환');
   };
@@ -209,10 +250,10 @@ if(down&&y>vh*TH)go(top);else if(!down&&y<top-vh*TH)go(0)},{passive:true});
   button.addEventListener('click', () => {
     dark = !document.body.classList.contains('dark');
     try { localStorage.setItem('yolucyka-theme', dark ? 'dark' : 'light'); } catch {}
-    apply(dark, true);
+    apply(dark);
   });
 })();
 </script>
 
-<script type="module" src="js/auth.js?v=20261201-11"></script>
+<script type="module" src="js/auth.js?v=20261201-12"></script>
 </body></html>
