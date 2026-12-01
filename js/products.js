@@ -307,7 +307,7 @@ function renderProducts() {
     const info = make('div', 'ct');
     info.append(make('h3', '', subject));
     info.append(make('p', '', '자료 ' + count + '개'));
-    const button = make('button', 'dl', 'Download');
+    const button = make('button', 'dl', '과목 보기');
     button.type = 'button';
     button.addEventListener('click', () => { currentSubject = subject; renderProducts(); });
     info.append(button);
@@ -450,6 +450,50 @@ function ensureStyles() {
       .help-dialog .help-section p{font-size:13px;line-height:1.55;margin-bottom:10px}
     }
     @media(max-width:600px){.order-row{align-items:flex-start;flex-direction:column}.my-orders{padding:16px}}
+
+    /* 과목 선택 카드: 균일한 높이와 절제된 미니멀 스타일 */
+    #files .grid .subject-card{
+      box-sizing:border-box;min-height:220px;height:100%;padding:26px 28px;
+      display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:stretch;gap:18px;
+      border:1px solid #e8e9ed;border-radius:20px;background:#fff;
+      box-shadow:0 5px 18px rgba(20,24,35,.045);
+      transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease;
+    }
+    #files .grid .subject-card:hover{
+      border-color:#cfd2d9;box-shadow:0 12px 28px rgba(20,24,35,.075);transform:translateY(-3px);
+    }
+    .subject-card .ct{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+    .subject-card .ct h3{margin:0 0 8px;font-size:23px;line-height:1.35;font-weight:750;letter-spacing:-.045em;color:#20232a}
+    .subject-card .ct p{margin:0 0 20px;font-size:13px;line-height:1.5;color:#858a94}
+    .subject-card .dl{
+      box-sizing:border-box;width:132px;height:42px;min-height:42px;margin-top:auto;padding:0 14px;
+      display:inline-flex;align-items:center;justify-content:center;
+      border:1px solid #252932;border-radius:10px;background:#252932;color:#fff;
+      font:600 13px "Noto Sans KR",sans-serif;letter-spacing:-.01em;
+      transition:background .2s ease,border-color .2s ease,transform .2s ease;
+    }
+    .subject-card .dl:hover{background:#414650;border-color:#414650;transform:translateY(-1px);box-shadow:none}
+    .subject-card .dl:focus-visible{outline:3px solid #aab2c0;outline-offset:3px}
+    .subject-card .ic{width:64px;height:64px;align-self:start}
+    .subject-card .ic i{display:none}
+    .subject-card .ic svg{stroke:#7b818c;stroke-width:6}
+    .subject-card .help-icon{
+      box-sizing:border-box;width:64px;height:64px;aspect-ratio:1;align-self:start;
+      display:grid;place-items:center;border:1px solid #e5e7eb;border-radius:16px;
+      background:#f7f8fa;color:#737985;font-size:34px;font-weight:500;line-height:1;
+    }
+    .subject-card.help-card .ct p{max-width:190px}
+    @media(max-width:700px){
+      #files .grid .subject-card{min-height:190px;padding:20px;grid-template-columns:minmax(0,1fr) 48px;gap:12px;border-radius:17px}
+      .subject-card .ct h3{font-size:19px;margin-bottom:6px}
+      .subject-card .ct p{font-size:12px;margin-bottom:16px}
+      .subject-card .dl{width:116px;height:40px;min-height:40px;font-size:12px}
+      .subject-card .ic,.subject-card .help-icon{width:48px;height:48px}
+      .subject-card .help-icon{font-size:27px;border-radius:13px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #files .grid .subject-card,.subject-card .dl{transition:none}
+    }
   `;
   document.head.append(style);
 }
