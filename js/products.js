@@ -115,7 +115,7 @@ function openHelpDialog() {
         id: 'overview', label: '개요',
         sections: [
           { title: 'YOLUCYKA는 어떤 사이트인가요?', paragraphs: [
-            'YOLUCYKA는 개발자 Ciel_suis가 바이브 코딩을 활용해 개인적으로 개발한 인천상정고등학교 내신 대비 자료 공유 사이트입니다.',
+            'YOLUCYKA는 개인이 바이브 코딩을 통해 제작한 내신 대비 자료 공유 사이트입니다.',
             '개인 제작 PDF 학습 자료를 과목별로 정리하여 제공하며, 원하는 자료를 신청하고 관리자의 입금 확인을 거쳐 다운로드할 수 있습니다. 자료 검색부터 신청, 다운로드까지의 과정을 한곳에서 편리하게 이용할 수 있도록 구성했습니다.'
           ]}
         ]
@@ -274,7 +274,7 @@ function renderProducts() {
     card.append(make('h3', '', subject));
     card.append(make('p', '', '자료 ' + count + '개'));
     card.append(subjectIcon(subject));
-    card.append(make('p', 'subject-price', '자료별 가격 확인'));
+    card.append(make('p', 'subject-price', '3,000원'));
     const button = make('button', 'dl', '선택하기');
     button.type = 'button';
     button.addEventListener('click', () => { currentSubject = subject; renderProducts(); });
@@ -457,6 +457,66 @@ function ensureStyles() {
       .subject-card .ic,.subject-card .help-icon{width:48px;height:48px}
       .subject-card .help-icon{font-size:27px;border-radius:13px}
     }
+
+    /* 과목 카드: 왼쪽 정보, 오른쪽 대형 아이콘, 하단 고정 버튼 */
+    #files .grid .subject-card{
+      position:relative;min-height:260px;height:100%;padding:24px;
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,46%);
+      grid-template-rows:auto auto 1fr 46px;column-gap:12px;row-gap:0;
+      align-items:start;overflow:hidden;
+    }
+    #files .grid .subject-card>h3{grid-column:1;grid-row:1;margin:0 0 5px;font-size:clamp(20px,2vw,25px)}
+    #files .grid .subject-card>p:not(.subject-price){grid-column:1;grid-row:2;margin:0;color:#85838d;font-size:12px}
+    #files .grid .subject-card>.ic,
+    #files .grid .subject-card>.help-icon{
+      grid-column:2;grid-row:1/4;align-self:center;justify-self:stretch;
+      width:100%;height:auto;max-height:190px;aspect-ratio:1;
+      min-width:0;border-radius:22px;
+    }
+    #files .grid .subject-card>.ic svg{inset:0;width:100%;height:100%;stroke-width:6}
+    #files .grid .subject-card>.ic i{display:none}
+    #files .grid .subject-card>.help-icon{font-size:clamp(52px,6vw,86px)}
+    #files .grid .subject-card>.subject-price{
+      grid-column:1;grid-row:3;align-self:end;margin:0 0 10px!important;
+      color:#171717!important;font-size:15px;font-weight:800;letter-spacing:-.02em;
+    }
+    #files .grid .subject-card>.dl{
+      grid-column:1/-1;grid-row:4;justify-self:end;align-self:end;
+      width:132px;height:42px;min-height:42px;margin:0;
+      border-radius:999px;background:#17191f;color:#fff;border:1px solid #17191f;
+    }
+    #files .grid .subject-card>.dl:hover{background:#30343d;border-color:#30343d}
+    body.dark #files .grid .subject-card>.subject-price{color:#fff!important}
+    body.dark #files .grid .subject-card>.dl{background:#51456f;border-color:#66568c;color:#fff}
+    body.dark #files .grid .subject-card>.dl:hover{background:#625381;border-color:#79689e}
+    body.dark #files .grid .subject-card>.help-icon{background:#211b35;color:#c9b8ff;border-color:#3d3455}
+    /* 상세 페이지의 자료 카드도 과목 카드와 같은 어두운 표면으로 */
+    body.dark #files .subject-product-list .product-card{
+      background:#11121b!important;border-color:#30303e!important;
+      box-shadow:0 12px 34px #0008!important;color:#f4f3fa!important;
+    }
+    body.dark #files .subject-product-list .product-card h3,
+    body.dark #files .subject-product-list .product-card p,
+    body.dark #files .subject-product-list .product-card .product-price{
+      color:#f4f3fa!important;
+    }
+    body.dark #files .subject-product-list .product-card .ic svg{stroke:#c9b8ff}
+    body.dark .subject-back{color:#f4f3fa}
+    .subject-back{font-size:16px!important;padding:12px 0!important;margin-top:8px}
+    .subject-detail-head{padding-top:8px}
+    @media(max-width:700px){
+      #files .grid .subject-card{min-height:220px;padding:18px;grid-template-columns:minmax(0,1fr) minmax(90px,42%);grid-template-rows:auto auto 1fr 42px;column-gap:8px}
+      #files .grid .subject-card>.ic,#files .grid .subject-card>.help-icon{max-height:150px;border-radius:17px}
+      #files .grid .subject-card>h3{font-size:19px}
+      #files .grid .subject-card>.subject-price{font-size:14px;margin-bottom:8px!important}
+      #files .grid .subject-card>.dl{width:116px;height:40px;min-height:40px;font-size:12px}
+      .subject-back{font-size:16px!important;padding:13px 0!important}
+    }
+    @media(max-width:380px){
+      #files .grid .subject-card{grid-template-columns:minmax(0,1fr) 38%;padding:15px}
+      #files .grid .subject-card>.ic,#files .grid .subject-card>.help-icon{max-height:126px}
+    }
+
     @media(prefers-reduced-motion:reduce){
       #files .grid .subject-card,.subject-card .dl{transition:none}
     }
