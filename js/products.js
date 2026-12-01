@@ -330,7 +330,10 @@ function renderProducts() {
     card.append(button);
     grid.append(card);
   }
-  const helpButton = make('button', 'help-launch', '도움말');
+  const helpButton = make('button', 'help-launch');
+  const helpMark = make('span', 'help-mark', '?');
+  const helpLabel = make('span', 'help-label', '도움말');
+  helpButton.append(helpMark, helpLabel);
   helpButton.type = 'button';
   helpButton.setAttribute('aria-label', '도움말 열기');
   helpButton.title = '도움말';
@@ -639,19 +642,29 @@ function ensureStyles() {
       .subject-book-frame{width:min(64vw,270px)}
       .subject-detail-panel{min-height:420px;padding:24px}
     }
-    /* 도움말: 세로형 아웃라인 버튼 */
+    /* 도움말: 물음표 원형 아이콘과 세로형 외곽 테두리 */
     #files .grid .help-launch{
       grid-column:3;grid-row:2;justify-self:center;align-self:center;
       box-sizing:border-box;width:clamp(112px,12vw,140px);height:clamp(150px,16vw,184px);
       border:1px solid #171717;border-radius:18px;background:transparent;color:#171717;
-      display:grid;place-items:center;padding:12px;
-      font:600 19px "Noto Sans KR",sans-serif;letter-spacing:-.03em;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:12px;
       cursor:pointer;box-shadow:0 3px 10px rgba(20,24,35,.09);
       transition:box-shadow .18s ease,border-color .18s ease;
     }
     #files .grid .help-launch:hover{box-shadow:0 5px 14px rgba(20,24,35,.13)}
+    #files .grid .help-mark{
+      width:62px;height:62px;flex:none;display:grid;place-items:center;
+      border:1px solid currentColor;border-radius:50%;font:500 36px/1 "Noto Sans KR",sans-serif;
+    }
+    #files .grid .help-label{font:600 18px/1.2 "Noto Sans KR",sans-serif;letter-spacing:-.03em}
     body.dark #files .grid .help-launch{border-color:#fff;color:#fff;background:transparent;box-shadow:0 3px 10px rgba(0,0,0,.22)}
     body.dark #files .grid .help-launch:hover{box-shadow:0 5px 14px rgba(0,0,0,.3)}
+    body.dark #files .grid .help-mark{border-color:#fff}
+    @media(max-width:600px){
+      #files .grid .help-launch{width:116px;height:148px;gap:11px}
+      #files .grid .help-mark{width:54px;height:54px;font-size:32px}
+      #files .grid .help-label{font-size:16px}
+    }
     body.dark #files .grid .subject-card[data-subject="정보"]>.ic svg path{stroke:#d4d6dc!important}
     @media(max-width:900px){#files .grid .help-launch{grid-column:2;grid-row:3}}
      @media(max-width:600px){#files .grid .help-launch{grid-column:1;grid-row:auto;justify-self:end;width:116px;height:148px;font-size:17px}}
