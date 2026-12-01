@@ -483,6 +483,15 @@ function ensureStyles() {
       border-radius:999px;background:#17191f;color:#fff;border:1px solid #17191f;
     }
     #files .grid .subject-card>.dl:hover{background:#30343d;border-color:#30343d}
+
+    #files .grid .subject-card>.dl{
+      background:#fff!important;color:#171717!important;border:1px solid #171717!important;
+      font-weight:400!important;letter-spacing:.06em;
+    }
+    #files .grid .subject-card>.dl:hover{background:#ededed!important;color:#171717!important;border-color:#171717!important}
+    body.dark #files .grid .subject-card>.dl{background:#fff!important;color:#171717!important;border-color:#fff!important}
+    body.dark #files .grid .subject-card>.dl:hover{background:#e5e5e5!important;color:#171717!important;border-color:#e5e5e5!important}
+
     body.dark #files .grid .subject-card>.subject-price{color:#fff!important}
     body.dark #files .grid .subject-card>.dl{background:#51456f;border-color:#66568c;color:#fff}
     body.dark #files .grid .subject-card>.dl:hover{background:#625381;border-color:#79689e}
