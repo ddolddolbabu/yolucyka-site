@@ -26,7 +26,10 @@ function make(tag, className, text) {
 }
 const SUBJECTS = ['국어', '사회', '과학', '한국사', '정보'];
 const SUBJECT_COLORS = { 국어: '#FF8A00', 사회: '#1FA24A', 과학: '#1747FF', 한국사: '#8B5A2B', 정보: '#111111' };
-let currentSubject = null;
+let currentSubject = (() => {
+  const value = new URLSearchParams(location.search).get('subject');
+  return SUBJECTS.includes(value) ? value : null;
+})();
 function getSubject(product) { return product.subject && product.subject !== '미분류' ? product.subject : inferSubject(product.name); }
 
 function inferSubject(value) {
@@ -74,23 +77,65 @@ function productCard(product) {
   return card;
 }
 function renderSubjectDetail() {
+  document.body.classList.add('subject-page');
   const subject = currentSubject;
-  const items = products.filter(product => (getSubject(product)) === subject);
+  const items = products.filter(product => getSubject(product) === subject);
   const top = make('div', 'subject-detail-head');
   const back = make('button', 'subject-back', '← 과목 목록');
   back.type = 'button';
-  back.addEventListener('click', () => { currentSubject = null; renderProducts(); });
+  back.addEventListener('click', () => { location.href = location.pathname; });
   top.append(back, make('p', 'subject-count', '자료 ' + items.length + '개'));
-  grid.append(top);
-  const title = make('h2', 'subject-title', subject);
-  grid.append(title);
-  const list = make('div', 'subject-product-list');
-  if (!items.length) {
-    list.append(make('p', 'product-empty', '아직 등록된 자료가 없습니다.'));
-  } else {
-    for (const product of items) list.append(productCard(product));
+
+  const layout = make('div', 'subject-detail-layout');
+  const book = make('div', 'subject-book-placeholder');
+  const bookFrame = make('div', 'subject-book-frame');
+  bookFrame.append(make('span', 'subject-book-label', '교과서 이미지'));
+  book.append(bookFrame);
+
+  const panel = make('div', 'subject-detail-panel');
+  panel.append(make('h2', 'subject-title', subject));
+  const label = make('label', 'subject-file-label', '자료 선택');
+  const select = document.createElement('select');
+  select.className = 'subject-file-select';
+  select.setAttribute('aria-label', '구매할 자료 선택');
+  const empty = document.createElement('option');
+  empty.value = '';
+  empty.textContent = items.length ? '파일을 선택해 주세요' : '등록된 자료가 없습니다';
+  empty.selected = true;
+  select.append(empty);
+  for (const product of items) {
+    const option = document.createElement('option');
+    option.value = product.id;
+    option.textContent = product.name;
+    select.append(option);
   }
-  grid.append(list);
+  label.append(select);
+  panel.append(label);
+
+  const description = make('div', 'subject-selected-description');
+  description.textContent = '자료를 선택하면 해당 단원 범위가 표시됩니다.';
+  const price = make('p', 'subject-selected-price', '가격: -');
+  const purchase = make('button', 'subject-purchase-button', currentUser ? '구매 신청' : '로그인 후 신청');
+  purchase.type = 'button';
+  purchase.disabled = true;
+  let selectedProduct = null;
+  select.addEventListener('change', () => {
+    selectedProduct = items.find(product => String(product.id) === select.value) || null;
+    description.textContent = selectedProduct
+      ? (selectedProduct.description || '단원 범위 정보가 준비되지 않았습니다.')
+      : '자료를 선택하면 해당 단원 범위가 표시됩니다.';
+    price.textContent = selectedProduct ? '가격: ' + won(selectedProduct.price) : '가격: -';
+    purchase.disabled = !selectedProduct;
+    purchase.textContent = currentUser ? '구매 신청' : '로그인 후 신청';
+  });
+  purchase.addEventListener('click', () => {
+    if (selectedProduct) openOrderDialog(selectedProduct);
+    else if (!currentUser) toast('먼저 Google 로그인을 해주세요.');
+  });
+  panel.append(description, price, purchase);
+  if (!items.length) panel.append(make('p', 'subject-detail-empty', '아직 등록된 자료가 없습니다.'));
+  layout.append(book, panel);
+  grid.replaceChildren(top, layout);
 }
 function openHelpDialog() {
   let d = document.getElementById('help-dialog');
@@ -264,6 +309,8 @@ function openHelpDialog() {
 }
 function renderProducts() {
   if (!grid) return;
+  if (!currentSubject) document.body.classList.remove('subject-page');
+  else document.body.classList.add('subject-page');
   grid.replaceChildren();
   if (currentSubject) {
     renderSubjectDetail();
@@ -279,7 +326,7 @@ function renderProducts() {
     card.append(make('p', 'subject-price', '3,000원'));
     const button = make('button', 'dl', '선택하기');
     button.type = 'button';
-    button.addEventListener('click', () => { currentSubject = subject; renderProducts(); });
+    button.addEventListener('click', () => { location.href = location.pathname + '?subject=' + encodeURIComponent(subject); });
     card.append(button);
     grid.append(card);
   }
@@ -488,7 +535,7 @@ function ensureStyles() {
       background:#fff!important;color:#171717!important;border:1px solid #171717!important;
       font-weight:400!important;letter-spacing:.06em;
     }
-    #files .grid .subject-card>.dl:hover{background:#ededed!important;color:#171717!important;border-color:#171717!important}
+    #files .grid .subject-card>.dl:hover{background:#353535!important;color:#fff!important;border-color:#353535!important}
     body.dark #files .grid .subject-card>.dl{background:#fff!important;color:#171717!important;border-color:#fff!important}
     body.dark #files .grid .subject-card>.dl:hover{background:#e5e5e5!important;color:#171717!important;border-color:#e5e5e5!important}
 
@@ -555,6 +602,43 @@ function ensureStyles() {
       .product-price{left:22px;bottom:82px}
       .product-order-button{right:22px;bottom:22px}
     }
+    /* 과목 상세는 별도 페이지 형태로 표시 */
+    .subject-detail-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 28px}
+    .subject-back{border:0;background:transparent;color:#222;font:500 16px "Noto Sans KR",sans-serif;cursor:pointer;padding:12px 0}
+    .subject-count{margin:0;color:#888;font-size:14px}
+    .subject-detail-layout{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(360px,1.1fr);gap:clamp(32px,6vw,84px);align-items:stretch}
+    .subject-book-placeholder{display:grid;place-items:center;min-height:560px}
+    .subject-book-frame{width:min(100%,390px);aspect-ratio:3/4;border:1px dashed #c8cbd2;border-radius:8px;background:linear-gradient(145deg,#f5f6f8,#e9ebef);display:grid;place-items:center;box-shadow:0 14px 35px #00000012}
+    .subject-book-label{font-size:15px;color:#9297a1}
+    .subject-detail-panel{min-height:520px;display:flex;flex-direction:column;padding:clamp(24px,3.5vw,48px);border:1px solid #e7e8ed;border-radius:22px;background:#fff;box-shadow:0 12px 36px #1719230d}
+    .subject-detail-panel .subject-title{margin:0 0 34px;font-size:clamp(28px,3vw,42px);font-weight:800}
+    .subject-file-label{display:block;margin:0 0 10px;font-size:14px;font-weight:700;color:#50545d}
+    .subject-file-select{box-sizing:border-box;width:100%;height:54px;padding:0 16px;border:1px solid #d9dce2;border-radius:10px;background:#fff;color:#20232a;font:400 15px "Noto Sans KR",sans-serif}
+    .subject-selected-description{min-height:110px;margin-top:24px;padding:20px 0;border-top:1px solid #eceef1;color:#777e89;font-size:15px;line-height:1.8;white-space:pre-wrap}
+    .subject-selected-price{margin:auto 0 20px!important;padding-top:18px;color:#222;font-size:20px;font-weight:800}
+    .subject-purchase-button{width:100%;height:54px;border:1px solid #171717;border-radius:11px;background:#171717;color:#fff;font:500 15px "Noto Sans KR",sans-serif;letter-spacing:.04em;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+    .subject-purchase-button:hover:not(:disabled){background:#353535;border-color:#353535}
+    .subject-purchase-button:disabled{opacity:.42;cursor:not-allowed}
+    .subject-detail-empty{color:#888;font-size:13px}
+    body.dark .subject-back{color:#f4f3fa}
+    body.dark .subject-count{color:#a4a3b2}
+    body.dark .subject-book-frame{background:linear-gradient(145deg,#1a1b25,#101117);border-color:#414452;box-shadow:0 14px 35px #0008}
+    body.dark .subject-detail-panel{background:#11121b;border-color:#30303e;box-shadow:0 12px 36px #0008}
+    body.dark .subject-detail-panel .subject-title{color:#f4f3fa}
+    body.dark .subject-file-label{color:#d8d8e0}
+    body.dark .subject-file-select{background:#1d1e29;border-color:#414452;color:#f4f3fa}
+    body.dark .subject-selected-description{border-color:#30303e;color:#a4a3b2}
+    body.dark .subject-selected-price{color:#f4f3fa}
+    body.dark .subject-purchase-button{background:#f4f3fa;color:#171717;border-color:#f4f3fa}
+    body.dark .subject-purchase-button:hover:not(:disabled){background:#d9d9df;border-color:#d9d9df}
+    @media(max-width:760px){
+      body.subject-page #files{padding:90px 20px 50px}
+      body.subject-page #files .grid{width:100%}
+      .subject-detail-layout{grid-template-columns:1fr;gap:24px}
+      .subject-book-placeholder{min-height:0}
+      .subject-book-frame{width:min(64vw,270px)}
+      .subject-detail-panel{min-height:420px;padding:24px}
+    }
     /* 도움말은 과목 카드 대신 독립된 원형 버튼 */
     #files .grid .help-launch{
       grid-column:1/-1;justify-self:center;align-self:center;
@@ -568,7 +652,8 @@ function ensureStyles() {
     body.dark #files .grid .help-launch{background:#d5d7dc;color:#454852}
     body.dark #files .grid .help-launch:hover{filter:brightness(.92)}
     body.dark #files .grid .subject-card[data-subject="정보"]>.ic svg path{stroke:#d4d6dc!important}
-    @media(max-width:700px){#files .grid .help-launch{width:116px;height:116px}}
+    @media(max-width:900px){#files .grid .help-launch{grid-column:2;grid-row:3}}
+     @media(max-width:600px){#files .grid .help-launch{grid-column:1;grid-row:auto;justify-self:end;width:116px;height:116px}}
 
   `;
   document.head.append(style);
