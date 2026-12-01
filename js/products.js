@@ -661,7 +661,7 @@ function ensureStyles() {
     #files .grid .subject-card>.dl:hover{background:#353535!important;color:#fff!important;border-color:#353535!important}
     body.dark #files .grid .subject-card>.dl{background:#fff!important;color:#171717!important;border-color:#fff!important}
     body.dark #files .grid .subject-card>.dl:hover{background:#d9d9d9!important;color:#171717!important;border-color:#d9d9d9!important}
-    #files .grid .help-launch{grid-column:3!important;grid-row:2!important;position:relative;margin-bottom:24px!important}\n    #files .grid .help-launch::after{content:'도움말';position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font:400 13px 'Noto Sans KR',sans-serif;color:inherit;white-space:nowrap;background:transparent}
+    #files .grid .help-launch{grid-column:3!important;grid-row:2!important;position:relative;margin-bottom:24px!important}\n    #files .grid .help-launch::after{content:'도움말';position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font:400 13px 'Noto Sans KR',sans-serif;color:#aeb2ba;white-space:nowrap;background:transparent}\n    body.dark #files .grid .help-launch::after{color:#d5d7dc}
     @media(max-width:900px){#files .grid .help-launch{grid-column:2!important;grid-row:3!important}}
     @media(max-width:600px){#files .grid .help-launch{grid-column:1!important;grid-row:auto!important;justify-self:end!important}}
   `;
