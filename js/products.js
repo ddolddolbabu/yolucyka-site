@@ -387,11 +387,11 @@ function ensureStyles() {
     .help-tab:hover{background:#f0eff5}
     .help-tab.active{background:#171717;color:#fff;border-color:#171717}
     .help-tab:focus-visible,.help-close:focus-visible{outline:3px solid #8a2bff;outline-offset:2px}
-    .help-dialog-content{flex:1;min-height:0;padding:10px 26px 26px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-    .help-section{padding:10px 0;border-bottom:1px solid #eee}
+    .help-dialog-content{flex:1;min-height:0;padding:4px 22px 10px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    .help-section{padding:3px 0;border-bottom:1px solid #eee}
     .help-section:last-child{border-bottom:0}
-    .help-section h3{margin:0 0 6px;font-size:17px;font-weight:800;color:#171717}
-    .help-section p{margin:0 0 6px;color:#50505a;line-height:1.7;font-size:14px;word-break:keep-all}
+    .help-section h3{margin:0 0 3px;font-size:17px;font-weight:800;color:#171717}
+    .help-section p{margin:0 0 3px;color:#50505a;line-height:1.45;font-size:14px;word-break:keep-all}
     .help-section p:last-child{margin-bottom:0}
     @media(max-width:600px){
       .help-dialog{width:94vw;max-height:88vh}
@@ -399,8 +399,10 @@ function ensureStyles() {
       .help-dialog-head{padding:16px}
       .help-tabs{gap:4px;padding:9px 8px}
       .help-tab{font-size:12px;padding:10px 3px}
-      .help-dialog-content{padding:8px 17px 20px}
-      .help-section p{font-size:13px}
+      .help-dialog-content{padding:3px 14px 8px}
+      .help-section{padding:2px 0}
+      .help-section h3{margin-bottom:2px}
+      .help-section p{font-size:13px;line-height:1.4;margin-bottom:2px}
     }
     @media(max-width:600px){.order-row{align-items:flex-start;flex-direction:column}.my-orders{padding:16px}}
   `;
