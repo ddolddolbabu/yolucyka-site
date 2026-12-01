@@ -504,7 +504,6 @@ async function renderOrders() {
   }
 
   const names = new Map(products.map(p => [p.id, p.name]));
-  const entitlementByProduct = new Map((entitlements || []).map(item => [item.product_id, item]));
   const uniqueOrders = [...new Map((data || []).map(order => [order.id, order])).values()];
   const rows = document.createDocumentFragment();
 
@@ -518,9 +517,7 @@ async function renderOrders() {
       left.append(make('div', '', won(order.amount) + ' · ' + new Date(order.created_at).toLocaleDateString('ko-KR')));
       const right = make('div');
       right.append(make('span', 'order-state', statusText[order.status] || order.status));
-      if (order.status === 'approved' && entitlementByProduct.get(order.product_id)?.is_used) {
-        right.append(make('span', 'order-state', '다운로드 완료'));
-      } else if (order.status === 'approved') {
+      if (order.status === 'approved') {
         const download = make('button', 'order-download', '다운로드');
         download.type = 'button';
         download.addEventListener('click', async () => {
@@ -528,7 +525,6 @@ async function renderOrders() {
           try { await requestDownload(order.product_id); toast('다운로드를 시작했습니다.'); }
           catch (err) { toast(err.message || '다운로드에 실패했습니다.'); }
           finally { download.disabled = false; }
-          await renderOrders();
         });
         right.append(download);
       }
