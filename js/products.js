@@ -1,5 +1,5 @@
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase.js';
-import { listProducts, myOrders, myEntitlements, createOrder, requestDownload, adminManageOrders } from './api.js';
+import { listProducts, myOrders, createOrder, requestDownload, adminManageOrders } from './api.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = document.querySelector('#files .grid');
@@ -492,12 +492,12 @@ async function renderOrders() {
     return;
   }
 
-  const [{ data, error }, { data: entitlements, error: entitlementError }] = await Promise.all([myOrders(), myEntitlements()]);
+  const { data, error } = await myOrders();
   // 여러 인증/상품 갱신이 겹쳐도 가장 마지막 요청만 화면에 반영합니다.
   if (renderVersion !== ordersRenderVersion || !currentUser || panel !== $('my-orders')) return;
 
   const heading = make('h3', '', '내 신청 내역');
-  if (error || entitlementError) {
+  if (error) {
     console.error('[orders]', error || entitlementError);
     panel.replaceChildren(heading, make('p', '', '신청 내역을 불러오지 못했습니다.'));
     return;
