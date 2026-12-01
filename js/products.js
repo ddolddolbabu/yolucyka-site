@@ -307,6 +307,111 @@ function openHelpDialog() {
   }
   if (!d.open) d.showModal();
 }
+function openMobileSubjectSheet(subject) {
+  const items = products.filter(product => getSubject(product) === subject);
+  document.getElementById('mobile-subject-backdrop')?.remove();
+  document.body.classList.add('mobile-sheet-open');
+
+  const backdrop = make('div', 'mobile-sheet-backdrop');
+  backdrop.id = 'mobile-subject-backdrop';
+  const sheet = make('section', 'mobile-subject-sheet');
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-label', subject + ' 자료 선택');
+
+  const handle = make('div', 'mobile-sheet-handle');
+  const head = make('div', 'mobile-sheet-head');
+  const titleWrap = make('div', 'mobile-sheet-title-wrap');
+  titleWrap.append(make('h2', '', subject));
+  titleWrap.append(make('p', '', '자료 ' + items.length + '개'));
+  const close = make('button', 'mobile-sheet-close', '닫기');
+  close.type = 'button';
+
+  const body = make('div', 'mobile-sheet-body');
+  const label = make('label', 'mobile-sheet-label', '자료 선택');
+  const select = document.createElement('select');
+  select.className = 'mobile-sheet-select';
+  select.setAttribute('aria-label', '구매할 자료 선택');
+  const first = document.createElement('option');
+  first.value = '';
+  first.textContent = items.length ? '파일을 선택해 주세요' : '등록된 자료가 없습니다';
+  first.selected = true;
+  select.append(first);
+  items.forEach(product => {
+    const option = document.createElement('option');
+    option.value = String(product.id);
+    option.textContent = product.name;
+    select.append(option);
+  });
+  label.append(select);
+
+  const hint = make('p', 'mobile-sheet-hint', items.length
+    ? '자료를 선택하면 단원 범위와 가격을 확인할 수 있습니다.'
+    : '아직 등록된 자료가 없습니다.');
+  const description = make('div', 'mobile-sheet-description');
+  const price = make('p', 'mobile-sheet-price', '가격: -');
+  body.append(label, hint, description, price);
+
+  const footer = make('div', 'mobile-sheet-footer');
+  const purchase = make('button', 'mobile-sheet-purchase', currentUser ? '구매 신청' : '로그인 후 신청');
+  purchase.type = 'button';
+  purchase.disabled = true;
+  footer.append(purchase);
+
+  let selectedProduct = null;
+  select.addEventListener('change', () => {
+    selectedProduct = items.find(product => String(product.id) === select.value) || null;
+    hint.textContent = selectedProduct ? '선택한 자료의 안내입니다.' : '자료를 선택하면 단원 범위와 가격을 확인할 수 있습니다.';
+    description.textContent = selectedProduct
+      ? (selectedProduct.description || '단원 범위 정보가 준비되지 않았습니다.')
+      : '';
+    price.textContent = selectedProduct ? '가격: ' + won(selectedProduct.price) : '가격: -';
+    purchase.disabled = !selectedProduct;
+    purchase.textContent = currentUser ? '구매 신청' : '로그인 후 신청';
+  });
+  purchase.addEventListener('click', () => {
+    if (selectedProduct) openOrderDialog(selectedProduct);
+  });
+
+  let closed = false;
+  const closeSheet = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', onKeyDown);
+    document.body.classList.remove('mobile-sheet-open');
+    sheet.classList.remove('is-open');
+    backdrop.classList.remove('is-open');
+    setTimeout(() => backdrop.remove(), 240);
+  };
+  const onKeyDown = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSheet();
+    }
+  };
+  close.addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', event => {
+    if (event.target === backdrop) closeSheet();
+  });
+
+  let startY = 0;
+  handle.addEventListener('pointerdown', event => { startY = event.clientY; });
+  handle.addEventListener('pointerup', event => {
+    if (event.clientY - startY > 75) closeSheet();
+  });
+
+  head.append(titleWrap, close);
+  sheet.append(handle, head, body, footer);
+  backdrop.append(sheet);
+  document.body.append(backdrop);
+  document.addEventListener('keydown', onKeyDown);
+  requestAnimationFrame(() => {
+    backdrop.classList.add('is-open');
+    sheet.classList.add('is-open');
+    close.focus();
+  });
+}
+
 function renderProducts() {
   if (!grid) return;
   if (!currentSubject) document.body.classList.remove('subject-page');
@@ -326,7 +431,10 @@ function renderProducts() {
     card.append(make('p', 'subject-price', '3,000원'));
     const button = make('button', 'dl', '선택하기');
     button.type = 'button';
-    button.addEventListener('click', () => { location.href = 'subject.html?subject=' + encodeURIComponent(subject); });
+    button.addEventListener('click', () => {
+      if (document.body.classList.contains('mobile-page')) openMobileSubjectSheet(subject);
+      else location.href = 'subject.html?subject=' + encodeURIComponent(subject);
+    });
     card.append(button);
     grid.append(card);
   }
