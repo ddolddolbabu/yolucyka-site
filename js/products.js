@@ -641,7 +641,7 @@ function ensureStyles() {
     }
     /* 도움말은 과목 카드 대신 독립된 원형 버튼 */
     #files .grid .help-launch{
-      grid-column:1/-1;justify-self:center;align-self:center;
+      grid-column:3;grid-row:2;justify-self:center;align-self:center;
       width:clamp(112px,15vw,156px);height:clamp(112px,15vw,156px);
       border:0;border-radius:50%;background:#aeb2ba;color:#fff;
       display:grid;place-items:center;font:500 clamp(42px,5vw,62px)/1 "Noto Sans KR",sans-serif;
@@ -655,6 +655,15 @@ function ensureStyles() {
     @media(max-width:900px){#files .grid .help-launch{grid-column:2;grid-row:3}}
      @media(max-width:600px){#files .grid .help-launch{grid-column:1;grid-row:auto;justify-self:end;width:116px;height:116px}}
 
+
+    /* Final button and help placement overrides */
+    #files .grid .subject-card>.dl{background:#171717!important;color:#fff!important;border-color:#171717!important}
+    #files .grid .subject-card>.dl:hover{background:#353535!important;color:#fff!important;border-color:#353535!important}
+    body.dark #files .grid .subject-card>.dl{background:#fff!important;color:#171717!important;border-color:#fff!important}
+    body.dark #files .grid .subject-card>.dl:hover{background:#d9d9d9!important;color:#171717!important;border-color:#d9d9d9!important}
+    #files .grid .help-launch{grid-column:3!important;grid-row:2!important}
+    @media(max-width:900px){#files .grid .help-launch{grid-column:2!important;grid-row:3!important}}
+    @media(max-width:600px){#files .grid .help-launch{grid-column:1!important;grid-row:auto!important;justify-self:end!important}}
   `;
   document.head.append(style);
 }
