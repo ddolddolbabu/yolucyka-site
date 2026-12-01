@@ -387,11 +387,12 @@ function ensureStyles() {
     .help-tab:hover{background:#f0eff5}
     .help-tab.active{background:#171717;color:#fff;border-color:#171717}
     .help-tab:focus-visible,.help-close:focus-visible{outline:3px solid #8a2bff;outline-offset:2px}
-    .help-dialog-content{flex:1;min-height:0;padding:2px 18px 4px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-    /* index.html의 전역 section{min-height:100vh}가 도움말 단계에도 적용되던 문제 방지 */
-    .help-dialog .help-section{min-height:0!important;height:auto!important;padding:0;margin:0;border:0!important}
-    .help-dialog .help-section h3{margin:0 0 1px;font-size:15px;line-height:1.2;font-weight:800;color:#171717}
-    .help-dialog .help-section p{margin:0 0 2px;color:#50505a;line-height:1.25;font-size:12.5px;word-break:keep-all}
+    .help-dialog-content{flex:1;min-height:0;padding:16px 24px 42px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    /* 전역 section 높이 규칙은 차단하고, 챕터 간격과 내부 여백은 별도로 확보 */
+    .help-dialog .help-section{min-height:0!important;height:auto!important;padding:0;margin:0 0 5em;border:0!important}
+    .help-dialog .help-section:last-child{margin-bottom:0}
+    .help-dialog .help-section h3{margin:0 0 12px;font-size:16px;line-height:1.4;font-weight:800;color:#171717}
+    .help-dialog .help-section p{margin:0 0 12px;color:#50505a;line-height:1.6;font-size:14px;word-break:keep-all}
     .help-dialog .help-section p:last-child{margin-bottom:0}
     @media(max-width:600px){
       .help-dialog{width:94vw;max-height:88vh}
@@ -399,10 +400,11 @@ function ensureStyles() {
       .help-dialog-head{padding:12px 16px}
       .help-tabs{gap:4px;padding:7px 8px}
       .help-tab{font-size:12px;padding:8px 3px}
-      .help-dialog-content{padding:1px 12px 3px}
-      .help-dialog .help-section{min-height:0!important;height:auto!important;padding:0;margin:0;border:0!important}
-      .help-dialog .help-section h3{font-size:14px;margin-bottom:1px;line-height:1.15}
-      .help-dialog .help-section p{font-size:12px;line-height:1.22;margin-bottom:1px}
+      .help-dialog-content{padding:14px 16px 38px}
+      .help-dialog .help-section{min-height:0!important;height:auto!important;padding:0;margin:0 0 4.5em;border:0!important}
+      .help-dialog .help-section:last-child{margin-bottom:0}
+      .help-dialog .help-section h3{font-size:15px;margin-bottom:10px;line-height:1.35}
+      .help-dialog .help-section p{font-size:13px;line-height:1.55;margin-bottom:10px}
     }
     @media(max-width:600px){.order-row{align-items:flex-start;flex-direction:column}.my-orders{padding:16px}}
   `;
