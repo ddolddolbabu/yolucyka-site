@@ -387,7 +387,7 @@ function ensureStyles() {
     .help-tab:hover{background:#f0eff5}
     .help-tab.active{background:#171717;color:#fff;border-color:#171717}
     .help-tab:focus-visible,.help-close:focus-visible{outline:3px solid #8a2bff;outline-offset:2px}
-    .help-dialog-content{padding:10px 26px 26px;overflow:auto;overscroll-behavior:contain}
+    .help-dialog-content{flex:1;min-height:0;padding:10px 26px 26px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     .help-section{padding:17px 0;border-bottom:1px solid #eee}
     .help-section:last-child{border-bottom:0}
     .help-section h3{margin:0 0 10px;font-size:17px;font-weight:800;color:#171717}
