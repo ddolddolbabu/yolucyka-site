@@ -546,7 +546,7 @@ function ensureStyles() {
     body.dark .product-card-title{color:#f4f3fa!important}
     body.dark .product-card-description{color:#a4a3b2!important}
     body.dark .product-price{color:#f4f3fa!important}
-    body.dark .product-card-icon svg{stroke:#c9b8ff!important}
+    body.dark .product-card-icon svg path{stroke:#c9b8ff!important}
     body.dark .product-order-button{background:#eeeaff!important;color:#171322!important;border-color:#eeeaff!important}
     body.dark .product-order-button:hover{background:#d9d3e8!important;color:#171322!important;border-color:#d9d3e8!important}
     @media(max-width:700px){
@@ -567,7 +567,7 @@ function ensureStyles() {
     #files .grid .help-launch:hover{filter:brightness(.94);transform:none}
     body.dark #files .grid .help-launch{background:#d5d7dc;color:#454852}
     body.dark #files .grid .help-launch:hover{filter:brightness(.92)}
-    body.dark #files .grid .subject-card[data-subject="정보"]>.ic svg{stroke:#d4d6dc!important}
+    body.dark #files .grid .subject-card[data-subject="정보"]>.ic svg path{stroke:#d4d6dc!important}
     @media(max-width:700px){#files .grid .help-launch{width:116px;height:116px}}
 
   `;
