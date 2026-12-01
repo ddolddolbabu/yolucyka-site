@@ -388,10 +388,11 @@ function ensureStyles() {
     .help-tab.active{background:#171717;color:#fff;border-color:#171717}
     .help-tab:focus-visible,.help-close:focus-visible{outline:3px solid #8a2bff;outline-offset:2px}
     .help-dialog-content{flex:1;min-height:0;padding:2px 18px 4px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-    .help-section{padding:0;margin:0;border:0!important}
-    .help-section h3{margin:0 0 1px;font-size:15px;line-height:1.2;font-weight:800;color:#171717}
-    .help-section p{margin:0 0 2px;color:#50505a;line-height:1.25;font-size:12.5px;word-break:keep-all}
-    .help-section p:last-child{margin-bottom:0}
+    /* index.html의 전역 section{min-height:100vh}가 도움말 단계에도 적용되던 문제 방지 */
+    .help-dialog .help-section{min-height:0!important;height:auto!important;padding:0;margin:0;border:0!important}
+    .help-dialog .help-section h3{margin:0 0 1px;font-size:15px;line-height:1.2;font-weight:800;color:#171717}
+    .help-dialog .help-section p{margin:0 0 2px;color:#50505a;line-height:1.25;font-size:12.5px;word-break:keep-all}
+    .help-dialog .help-section p:last-child{margin-bottom:0}
     @media(max-width:600px){
       .help-dialog{width:94vw;max-height:88vh}
       .help-dialog-inner{max-height:88vh}
@@ -399,9 +400,9 @@ function ensureStyles() {
       .help-tabs{gap:4px;padding:7px 8px}
       .help-tab{font-size:12px;padding:8px 3px}
       .help-dialog-content{padding:1px 12px 3px}
-      .help-section{padding:0;margin:0;border:0!important}
-      .help-section h3{font-size:14px;margin-bottom:1px;line-height:1.15}
-      .help-section p{font-size:12px;line-height:1.22;margin-bottom:1px}
+      .help-dialog .help-section{min-height:0!important;height:auto!important;padding:0;margin:0;border:0!important}
+      .help-dialog .help-section h3{font-size:14px;margin-bottom:1px;line-height:1.15}
+      .help-dialog .help-section p{font-size:12px;line-height:1.22;margin-bottom:1px}
     }
     @media(max-width:600px){.order-row{align-items:flex-start;flex-direction:column}.my-orders{padding:16px}}
   `;
