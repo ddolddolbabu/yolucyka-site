@@ -224,12 +224,12 @@ body.dark .logo{filter:brightness(0) invert(1)}
 .txt{transform:translateY(-12px)}
 .en{font-size:clamp(15px,1.25vw,24px);margin-bottom:10px}
 h1{transform:translateY(-3px)}
-.lead{margin-top:clamp(24px,3vw,56px);margin-bottom:0}
+.lead{margin-top:clamp(24px,3vw,56px);margin-bottom:0;transform:translateY(12px)}
 .note{position:relative;margin-top:34px;padding-top:22px}
 .note::before{content:"";position:absolute;left:0;top:0;width:4.5em;height:1px;background:#fff;opacity:.95}
 body.dark h1 span{color:#fff!important;background:none!important;text-shadow:0 0 7px #b99aff,0 0 17px #9b72ff,0 0 30px #8a5cff88!important}
 body.dark .lead,body.dark .note{color:#fff!important}
-.tabw img{filter:drop-shadow(25px 28px 30px rgba(30,20,90,.25)) drop-shadow(6px 8px 10px rgba(0,0,0,.15))}
+.tabw img{filter:drop-shadow(25px 28px 30px rgba(30,20,90,.25)) drop-shadow(6px 8px 10px rgba(0,0,0,.15))}\nbody.dark .tabw img{filter:drop-shadow(24px 28px 30px rgba(255,255,255,.14)) drop-shadow(5px 7px 9px rgba(255,255,255,.08))}
 @media(max-width:900px){
  .txt{transform:none}
  .en{font-size:clamp(14px,2vw,19px)}
@@ -250,8 +250,8 @@ body.dark .theme-knob{transform:translateX(44px)}
 }
 .theme-toggle .theme-sun{opacity:1}
 .theme-toggle .theme-moon{opacity:0}
-body.dark .theme-toggle .theme-sun{opacity:0;transform:translate(23px,-50%)}
-body.dark .theme-toggle .theme-moon{opacity:1;transform:translate(23px,-50%)}
+body.dark .theme-toggle .theme-sun{opacity:0;transform:translate(44px,-50%)}
+body.dark .theme-toggle .theme-moon{opacity:1;transform:translate(44px,-50%)}
 @media(max-width:600px){
  .theme-toggle{width:82px;height:42px}
  .theme-knob{left:6px;top:8px;width:26px;height:26px}
