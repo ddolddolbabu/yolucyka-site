@@ -1,6 +1,6 @@
 // Google 로그인 / 로그아웃 / 세션 표시 (화면은 index.html의 #auth 영역)
 import { supabase, isConfigured } from './supabase.js';
-import './products.js';
+import './products.js?v=20261201-2';
 
 const $ = (id) => document.getElementById(id);
 const loginBtn = $('login'), me = $('me'), logoutBtn = $('logout'), toastEl = $('toast');
