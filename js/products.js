@@ -60,7 +60,7 @@ function subjectIcon(subject) {
   return wrap;
 }
 function productCard(product) {
-  const card = make('article', 'card reveal product-card');
+  const card = make('article', 'card product-card');
   const info = make('div', 'ct');
   info.append(make('h3', '', product.name));
   info.append(make('p', '', product.description || 'PDF 학습 자료'));
@@ -298,32 +298,31 @@ function renderProducts() {
   grid.replaceChildren();
   if (currentSubject) {
     renderSubjectDetail();
-    animateProductCards();
     return;
   }
   for (const subject of SUBJECTS) {
     const count = products.filter(product => (getSubject(product)) === subject).length;
-    const card = make('article', 'card reveal subject-card');
-    const info = make('div', 'ct');
-    info.append(make('h3', '', subject));
-    info.append(make('p', '', '자료 ' + count + '개'));
-    const button = make('button', 'dl', '과목 보기');
+    const card = make('article', 'card subject-card');
+    card.append(make('h3', '', subject));
+    card.append(make('p', '', '자료 ' + count + '개'));
+    card.append(subjectIcon(subject));
+    card.append(make('p', 'subject-price', '자료별 가격 확인'));
+    const button = make('button', 'dl', '선택하기');
     button.type = 'button';
     button.addEventListener('click', () => { currentSubject = subject; renderProducts(); });
-    info.append(button);
-    card.append(info, subjectIcon(subject));
+    card.append(button);
     grid.append(card);
   }
-  const helpCard = make('article', 'card reveal subject-card help-card');
-  const helpInfo = make('div', 'ct');
-  helpInfo.append(make('h3', '', '도움말'));
-  helpInfo.append(make('p', '', '이용 방법과 안내 사항'));
-  const helpButton = make('button', 'dl', '도움말 보기');
+  const helpCard = make('article', 'card subject-card help-card');
+  helpCard.append(make('h3', '', '도움말'));
+  helpCard.append(make('p', '', '이용 방법과 안내 사항'));
+  const helpIcon = make('div', 'help-icon', '?');
+  helpCard.append(helpIcon);
+  helpCard.append(make('p', 'subject-price', '사이트 이용 안내'));
+  const helpButton = make('button', 'dl', '선택하기');
   helpButton.type = 'button';
   helpButton.addEventListener('click', openHelpDialog);
-  helpInfo.append(helpButton);
-  const helpIcon = make('div', 'help-icon', '?');
-  helpCard.append(helpInfo, helpIcon);
+  helpCard.append(helpButton);
   grid.append(helpCard);
   const unclassified = products.filter(product => (getSubject(product)) === '미분류');
   if (unclassified.length) {
@@ -331,7 +330,6 @@ function renderProducts() {
     note.style.gridColumn = '1 / -1';
     grid.append(note);
   }
-  animateProductCards();
 }
 function ensureStyles() {
   if ($('product-ui-styles')) return;
@@ -976,7 +974,7 @@ async function refreshSession(session) {
   else $('my-orders')?.remove();
 }
 ensureStyles();
-setupPage2AnimationReplay();
+// Subject cards are intentionally static; no reveal/replay animation.
 if (supabase) {
   loadProducts();
   supabase.auth.getSession().then(({ data }) => refreshSession(data.session));
