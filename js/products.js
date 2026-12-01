@@ -185,6 +185,7 @@ function openHelpDialog() {
             '관리자가 PDF를 등록하면 admin-upload-pdfs Edge Function이 관리자 계정을 확인하고 파일 형식과 크기를 검사합니다. PDF 파일의 실제 서명도 확인한 뒤 비공개 버킷에 업로드하고, 업로드된 경로와 상품 정보를 products 테이블에 저장합니다. 현재 함수는 한 번에 최대 20개 파일을 처리하며 파일당 크기 제한을 적용합니다.',
             '다운로드 요청이 승인되면 download-pdf 함수가 비공개 Storage에서 해당 경로의 파일을 가져와 PDF 응답으로 전달합니다. 브라우저는 응답을 Blob으로 받아 다운로드를 시작합니다. 사용자는 파일의 실제 Storage 경로를 직접 다루지 않으며, 서버가 인증과 권한 검사를 통과시킨 요청에 대해서만 파일 데이터를 반환합니다.',
             'YOLUCYKA에는 별도의 개인 서버 컴퓨터나 상시 실행 중인 Node.js 웹 서버가 없습니다. 정적 화면은 GitHub Pages가 제공하고, 데이터베이스·인증·파일 저장은 Supabase가 담당합니다. 서버에서 실행해야 하는 주문 생성, 관리자 작업, 업로드, 다운로드 검사는 Supabase Edge Functions에서 처리합니다.'
+            '데이터베이스에는 Row Level Security(RLS) 정책도 적용되어 있습니다. 일반 사용자는 활성화된 상품 정보만 조회할 수 있고, orders와 download_entitlements에서는 user_id가 현재 로그인 사용자의 ID와 일치하는 행만 조회할 수 있습니다. 관리자 기능은 브라우저에 관리자 비밀 키를 두지 않고, Edge Function 안에서 서버 전용 키를 사용하되 요청자의 로그인 여부와 admin_users 등록 여부를 먼저 확인한 뒤 처리합니다.'
           ]},
           { title: '사이트 디자인과 프론트엔드 구성', paragraphs: [
             '화면의 기본 구조와 시각 디자인은 index.html에 작성된 HTML과 CSS를 중심으로 구성되어 있습니다. 별도의 React 기반 프레임워크로 전체 화면을 다시 만든 것이 아니라, 기존 정적 사이트 구조를 유지하면서 JavaScript 모듈을 연결하는 방식을 선택했습니다.',
