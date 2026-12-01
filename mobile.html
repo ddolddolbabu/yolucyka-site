@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>YOLUCYKA · 모바일</title>
+  <style>
+    :root{font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;color:#19191f;background:#f1f1f5;font-synthesis:none}
+    *{box-sizing:border-box}
+    html{min-height:100%;scroll-behavior:smooth;scroll-padding-top:86px}
+    body{margin:0;min-height:100vh;min-height:100svh;background:#f1f1f5;color:#19191f;overflow-x:hidden}
+    button,input,select{font:inherit}
+    button{touch-action:manipulation}
+    .mobile-shell{width:min(100%,560px);min-height:100vh;min-height:100svh;margin:0 auto;background:#fff;overflow:hidden;box-shadow:0 0 40px rgba(20,22,35,.06)}
+    .mobile-topbar{position:fixed;z-index:60;top:0;left:0;right:0;padding:calc(9px + env(safe-area-inset-top)) 14px 9px;background:rgba(255,255,255,.9);border-bottom:1px solid rgba(30,32,42,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .mobile-topbar-inner{width:min(100%,532px);min-height:42px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:9px}
+    .mobile-brand{display:inline-flex;align-items:center;gap:8px;min-width:0;text-decoration:none;color:inherit;font:900 16px/1 Inter,system-ui,sans-serif;letter-spacing:.13em;white-space:nowrap}
+    .mobile-brand-mark{width:29px;height:29px;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:9px;font-size:15px;letter-spacing:-.06em}
+    .mobile-auth{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+    #theme-toggle{position:relative;width:58px;height:34px;flex:none;padding:0;border:1px solid #dedee5;border-radius:999px;background:#f1f1f5;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+    #theme-toggle .theme-sun,#theme-toggle .theme-moon{position:relative;z-index:2;width:28px;text-align:center;font-size:15px;line-height:1;color:#72727e}
+    #theme-toggle .theme-knob{position:absolute;z-index:1;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0002;transition:transform .22s ease}
+    body.dark #theme-toggle{background:#292735;border-color:#454253}
+    body.dark #theme-toggle .theme-knob{transform:translateX(24px);background:#f5f2ff}
+    body.dark #theme-toggle .theme-moon{color:#282432}
+    #login{height:36px;min-width:104px;padding:0 12px;border:1px solid #202027;border-radius:11px;background:#17171d;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+    #login:disabled{opacity:.55;cursor:wait}
+    #me{display:flex;align-items:center;gap:7px;min-width:0}
+    #me[hidden]{display:none!important}
+    #av{width:27px;height:27px;flex:none;border-radius:50%;object-fit:cover}
+    .a-t{display:flex;flex-direction:column;min-width:0;max-width:88px}
+    #nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700}
+    #em{display:none}
+    #logout{height:34px;padding:0 9px;border:1px solid #dadbe1;border-radius:10px;background:transparent;color:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
+    .mobile-main{padding-top:60px}
+    .mobile-hero{position:relative;isolation:isolate;min-height:338px;padding:66px 25px 45px;overflow:hidden;background:linear-gradient(145deg,#f8f7ff 0%,#fff 64%,#f6f6fb 100%)}
+    .mobile-hero:before{content:"";position:absolute;z-index:-1;width:240px;height:240px;right:-105px;top:25px;border:1px solid #dcd6f2;border-radius:50%;box-shadow:0 0 0 24px #eeeaf844,0 0 0 48px #eeeaf833}
+    .mobile-eyebrow{margin:0 0 16px;color:#8172a8;font-size:10px;font-weight:800;letter-spacing:.2em}
+    .mobile-hero h1{margin:0;font-size:clamp(35px,9vw,48px);line-height:1.2;font-weight:900;letter-spacing:-.075em;word-break:keep-all}
+    .mobile-hero h1 span{background:linear-gradient(transparent 72%,#dcd3ff 72%)}
+    .mobile-hero-copy{max-width:265px;margin:20px 0 0;color:#686875;font-size:14px;line-height:1.75;word-break:keep-all}
+    .mobile-hero-note{margin:20px 0 0;color:#9999a3;font-size:11px;line-height:1.7;word-break:keep-all}
+    #files{min-height:60vh;padding:34px 18px 42px;background:#fff}
+    #files>h2{margin:0;color:#1b1b22;font-size:23px;font-weight:850;letter-spacing:-.055em}
+    #files>.sub{margin:7px 0 21px;color:#858590;font-size:12px;line-height:1.6}
+    .mobile-page #files .grid{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+    .mobile-page #files .grid .subject-card{position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 46px;grid-template-rows:auto auto 1fr auto auto;column-gap:5px;row-gap:0;align-items:start;min-width:0;min-height:190px;height:100%;padding:16px 14px 13px;border:1px solid #e9e9ef;border-radius:17px;background:#fff;box-shadow:0 5px 17px rgba(23,23,32,.045);overflow:hidden}
+    .mobile-page #files .grid .subject-card>h3{grid-column:1;grid-row:1;margin:0 0 5px;color:#202027;font-size:18px;line-height:1.35;font-weight:800;letter-spacing:-.05em}
+    .mobile-page #files .grid .subject-card>p:not(.subject-price){grid-column:1;grid-row:2;margin:0;color:#90909a;font-size:11px}
+    .mobile-page #files .grid .subject-card>.ic{grid-column:2;grid-row:1/4;justify-self:stretch;align-self:center;width:44px;height:44px;min-width:0;max-height:none;aspect-ratio:1;border-radius:0}
+    .mobile-page #files .grid .subject-card>.ic svg{inset:0;width:100%;height:100%;stroke:#85838e;stroke-width:6}
+    .mobile-page #files .grid .subject-card>.ic i{display:none}
+    .mobile-page #files .grid .subject-card>.subject-price{grid-column:1/-1;grid-row:4;align-self:end;margin:10px 0 9px!important;color:#202027!important;font-size:13px;font-weight:800}
+    .mobile-page #files .grid .subject-card>.dl{grid-column:1/-1;grid-row:5;justify-self:stretch;align-self:end;width:100%;height:36px;min-height:36px;margin:0;padding:0 8px;border:1px solid #222!important;border-radius:10px!important;background:#202027!important;color:#fff!important;font-size:11px!important;font-weight:650!important;letter-spacing:0!important}
+    .mobile-page #files .grid .subject-card>.dl:hover{background:#42424b!important}
+    .mobile-page #files .grid .help-launch{grid-column:auto!important;grid-row:auto!important;position:relative;justify-self:stretch;align-self:stretch;width:100%;height:190px;min-height:190px;margin:0!important;padding:12px;border:1px solid #19191f;border-radius:17px;background:transparent;color:#19191f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 14px rgba(23,23,32,.06)}
+    .mobile-page #files .grid .help-mark{width:56px;height:56px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-size:32px;line-height:1}
+    .mobile-page #files .grid .help-label{font-size:15px;font-weight:700}
+    .mobile-page #files .grid .product-empty{grid-column:1/-1}
+    .mobile-page #my-orders{margin:25px 0 0;padding:18px 15px;border:1px solid #e9e9ef;border-radius:16px;background:#fafafd}
+    .mobile-page #my-orders h3{margin:0 0 12px;font-size:16px}
+    .mobile-page #my-orders p{font-size:12px;color:#81818c}
+    .mobile-page .order-row{align-items:flex-start;flex-direction:column;gap:7px;font-size:12px}
+    .mobile-page .order-download{margin:6px 0 0;padding:8px 13px}
+    .mobile-footer{padding:22px 20px calc(24px + env(safe-area-inset-bottom));border-top:1px solid #eeeeF2;background:#fafafd;color:#9a9aa4;text-align:center;font-size:10px;line-height:1.8}
+    #toast{position:fixed;z-index:120;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:12px;background:#202027;color:white;font-size:12px;line-height:1.5;box-shadow:0 8px 25px #0003;opacity:0;pointer-events:none;transition:opacity .2s}
+    #toast.on{opacity:1}
+    body.dark{color-scheme:dark;background:#09090e;color:#f3f2f8}
+    body.dark .mobile-shell{background:#0c0c12;box-shadow:0 0 50px #0005}
+    body.dark .mobile-topbar{background:rgba(15,15,22,.92);border-color:#282832}
+    body.dark .mobile-hero{background:linear-gradient(145deg,#171421 0%,#101017 65%,#15131e 100%)}
+    body.dark .mobile-hero:before{border-color:#49405e;box-shadow:0 0 0 24px #51446a22,0 0 0 48px #51446a18}
+    body.dark .mobile-eyebrow{color:#b5a4e7}
+    body.dark .mobile-hero h1{color:#f6f3ff}
+    body.dark .mobile-hero h1 span{background:linear-gradient(transparent 72%,#58487d 72%)}
+    body.dark .mobile-hero-copy{color:#bbb8c8}
+    body.dark .mobile-hero-note{color:#858292}
+    body.dark #files{background:#0c0c12}
+    body.dark #files>h2{color:#f4f2fb}
+    body.dark #files>.sub{color:#9693a3}
+    body.dark .mobile-page #files .grid .subject-card{background:#15141d;border-color:#302d3c;box-shadow:0 8px 22px #0004}
+    body.dark .mobile-page #files .grid .subject-card>h3{color:#f2effb}
+    body.dark .mobile-page #files .grid .subject-card>p:not(.subject-price){color:#a19dae}
+    body.dark .mobile-page #files .grid .subject-card>.ic svg{stroke:#c9b8ff}
+    body.dark .mobile-page #files .grid .subject-card>.subject-price{color:#f4f2fb!important}
+    body.dark .mobile-page #files .grid .subject-card>.dl{background:#f2effb!important;color:#17151f!important;border-color:#f2effb!important}
+    body.dark .mobile-page #files .grid .subject-card>.dl:hover{background:#d8d2e7!important}
+    body.dark .mobile-page #files .grid .help-launch{border-color:#f2effb;color:#f2effb;background:transparent;box-shadow:0 4px 16px #0005}
+    body.dark .mobile-page #my-orders{background:#15141d;border-color:#302d3c}
+    body.dark .mobile-page #my-orders h3{color:#f2effb}
+    body.dark .mobile-page .order-row{border-color:#302d3c;color:#dedbe8}
+    body.dark .mobile-footer{background:#0f0f16;border-color:#282832;color:#898697}
+    body.dark #toast{background:#f1eef8;color:#17151f}
+    .mobile-sheet-open{overflow:hidden}
+    .mobile-sheet-backdrop{position:fixed;z-index:90;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,16,0);transition:background .22s ease}
+    .mobile-sheet-backdrop.is-open{background:rgba(10,10,16,.48)}
+    .mobile-subject-sheet{width:min(100%,560px);max-height:min(84dvh,760px);display:flex;flex-direction:column;overflow:hidden;padding:8px 20px calc(12px + env(safe-area-inset-bottom));border:1px solid #e8e8ee;border-bottom:0;border-radius:24px 24px 0 0;background:#fff;color:#19191f;box-shadow:0 -12px 44px rgba(0,0,0,.14);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+    .mobile-subject-sheet.is-open{transform:translateY(0)}
+    .mobile-sheet-handle{width:42px;height:5px;flex:none;margin:3px auto 15px;border-radius:99px;background:#d1d1d9;touch-action:pan-y}
+    .mobile-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid #ededf1}
+    .mobile-sheet-title-wrap h2{margin:0;font-size:25px;font-weight:850;letter-spacing:-.06em}
+    .mobile-sheet-title-wrap p{margin:4px 0 0;color:#888894;font-size:12px}
+    .mobile-sheet-close{flex:none;padding:8px 13px;border:1px solid #e3e3e9;border-radius:10px;background:#fff;color:#555560;font-size:12px}
+    .mobile-sheet-body{min-height:0;overflow-y:auto;padding:20px 0 14px}
+    .mobile-sheet-label{display:block;margin:0 0 9px;font-size:13px;font-weight:750}
+    .mobile-sheet-select{width:100%;height:50px;padding:0 13px;border:1px solid #dcdce4;border-radius:11px;background:#fff;color:#19191f;font-size:14px}
+    .mobile-sheet-hint{margin:16px 0 8px;color:#8b8b96;font-size:11px;line-height:1.6}
+    .mobile-sheet-description{min-height:38px;padding:0 0 16px;color:#52525e;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+    .mobile-sheet-price{margin:0;padding:15px 0;border-top:1px solid #ededf1;color:#181820;font-size:18px;font-weight:850}
+    .mobile-sheet-footer{flex:none;padding-top:12px;border-top:1px solid #ededf1}
+    .mobile-sheet-purchase{width:100%;height:50px;border:1px solid #17171d;border-radius:12px;background:#17171d;color:white;font-size:14px;font-weight:750}
+    .mobile-sheet-purchase:disabled{opacity:.38}
+    body.dark .mobile-sheet-backdrop.is-open{background:rgba(0,0,0,.62)}
+    body.dark .mobile-subject-sheet{background:#14131b;color:#f3f0fb;border-color:#302c3c}
+    body.dark .mobile-sheet-handle{background:#555160}
+    body.dark .mobile-sheet-head,body.dark .mobile-sheet-footer{border-color:#302c3c}
+    body.dark .mobile-sheet-title-wrap h2{color:#f3f0fb}
+    body.dark .mobile-sheet-title-wrap p,body.dark .mobile-sheet-hint{color:#9e99ab}
+    body.dark .mobile-sheet-close{border-color:#403b4d;background:#211f2b;color:#e9e5f2}
+    body.dark .mobile-sheet-label{color:#e6e2ef}
+    body.dark .mobile-sheet-select{border-color:#454052;background:#201e29;color:#f3f0fb}
+    body.dark .mobile-sheet-description{color:#c5c0d0}
+    body.dark .mobile-sheet-price{border-color:#302c3c;color:#f3f0fb}
+    body.dark .mobile-sheet-purchase{background:#f3f0fb;color:#17151e;border-color:#f3f0fb}
+    .mobile-subject-sheet *{scrollbar-width:thin}
+    .order-dialog{width:calc(100% - 24px)!important;max-width:500px!important;max-height:88dvh!important}
+    .order-inner{padding:23px!important}
+    .order-inner h3{font-size:21px!important}
+    .order-payment-info strong{font-size:22px!important}
+    .help-dialog{width:calc(100% - 24px)!important;max-height:88dvh!important}
+    .help-dialog-inner{max-height:88dvh!important}
+    @media(max-width:380px){
+      .mobile-topbar{padding-left:10px;padding-right:10px}
+      .mobile-brand{font-size:14px;gap:6px}
+      .mobile-brand-mark{width:26px;height:26px}
+      .mobile-auth{gap:5px}
+      #theme-toggle{width:53px}
+      #login{min-width:92px;padding:0 8px;font-size:11px}
+      #logout{padding:0 7px;font-size:10px}
+      .mobile-hero{padding-left:21px;padding-right:21px}
+      #files{padding-left:14px;padding-right:14px}
+      .mobile-page #files .grid{gap:9px}
+      .mobile-page #files .grid .subject-card{padding:14px 11px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+    }
+  </style>
+</head>
+<body class="mobile-page">
+  <header class="mobile-topbar">
+    <div class="mobile-topbar-inner">
+      <a class="mobile-brand" href="mobile.html" aria-label="YOLUCYKA 모바일 홈"><span class="mobile-brand-mark">Y</span><span>YOLUCYKA</span></a>
+      <div class="mobile-auth" id="auth">
+        <button id="theme-toggle" type="button" aria-label="다크 테마로 전환" aria-pressed="false">
+          <span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span><span class="theme-knob"></span>
+        </button>
+        <button id="login" type="button">Google 로그인</button>
+        <div id="me" hidden>
+          <img id="av" alt="">
+          <div class="a-t"><b id="nm"></b><small id="em"></small></div>
+          <button id="logout" type="button">로그아웃</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-shell">
+    <main class="mobile-main">
+      <section class="mobile-hero">
+        <p class="mobile-eyebrow">STUDY ARCHIVE · INCHEON SANGJEONG</p>
+        <h1>당신의 <span>친절한</span><br>내신 도우미</h1>
+        <p class="mobile-hero-copy">필요한 자료를 골라 바로 내려받아 보세요.</p>
+        <p class="mobile-hero-note">인천상정고등학교 내신 대비를 위한 정리 문서입니다.<br>모든 파일의 저작권은 원작자에게 있습니다.</p>
+      </section>
+
+      <section id="files">
+        <h2>과목별 자료</h2>
+        <p class="sub">과목을 누르면 화면 아래에서 자료 선택 창이 열립니다.</p>
+        <div class="grid"><p class="product-empty">자료를 불러오는 중입니다.</p></div>
+      </section>
+      <footer class="mobile-footer">YOLUCYKA · STUDY ARCHIVE<br>자료의 저작권은 원작자에게 있습니다.</footer>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const button = document.getElementById('theme-toggle');
+      const apply = dark => {
+        const enabled = !!dark;
+        document.body.classList.toggle('dark', enabled);
+        button.setAttribute('aria-pressed', String(enabled));
+        button.setAttribute('aria-label', enabled ? '라이트 테마로 전환' : '다크 테마로 전환');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', enabled ? '#0c0c12' : '#ffffff');
+      };
+      let dark = false;
+      try { dark = localStorage.getItem('yolucyka-theme') === 'dark'; } catch {}
+      apply(dark);
+      button.addEventListener('click', () => {
+        dark = !document.body.classList.contains('dark');
+        try { localStorage.setItem('yolucyka-theme', dark ? 'dark' : 'light'); } catch {}
+        apply(dark);
+      });
+    })();
+  </script>
+  <script type="module" src="js/auth.js?v=20261201-18"></script>
+</body>
+</html>
