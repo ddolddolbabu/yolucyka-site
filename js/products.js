@@ -261,38 +261,6 @@ function openHelpDialog() {
   }
   if (!d.open) d.showModal();
 }
-function animateProductCards() {
-  const cards = [...grid.querySelectorAll('.card.reveal')];
-  cards.forEach((card, index) => {
-    card.style.transitionDelay = Math.min(index * 0.12, 0.6) + 's';
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(34px)';
-  });
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    cards.forEach(card => {
-      card.style.opacity = '';
-      card.style.transform = '';
-    });
-  }));
-}
-let page2WasVisible = false;
-function setupPage2AnimationReplay() {
-  const page2 = document.getElementById('files');
-  if (!page2 || !('IntersectionObserver' in window)) return;
-  let hasEnteredOnce = false;
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
-        if (hasEnteredOnce && !page2WasVisible) animateProductCards();
-        hasEnteredOnce = true;
-        page2WasVisible = true;
-      } else {
-        page2WasVisible = false;
-      }
-    }
-  }, { threshold: [0, 0.25] });
-  observer.observe(page2);
-}
 function renderProducts() {
   if (!grid) return;
   grid.replaceChildren();
