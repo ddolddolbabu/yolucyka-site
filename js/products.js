@@ -1100,6 +1100,40 @@ async function renderAdminProducts(section) {
       await renderAdminDialog();
     });
     wrap.append(clear);
+
+    const purge = make('button', 'admin-clear-catalog', '등록 자료·주문 기록 전체 삭제');
+    purge.style.marginLeft = '8px';
+    purge.style.background = '#49252c';
+    purge.style.borderColor = '#793e49';
+    purge.style.color = '#ffc2c8';
+    purge.type = 'button';
+    purge.addEventListener('click', async () => {
+      const first = confirm(
+        '등록된 PDF와 상품 정보, 이 자료에 연결된 주문 기록 및 다운로드 권한을 모두 영구 삭제합니다.\\n\\n관리자 계정과 사이트 로그인 사용자 정보는 삭제하지 않습니다. 계속할까요?'
+      );
+      if (!first) return;
+      const second = prompt('삭제를 진행하려면 전체 삭제라고 입력해 주세요.');
+      if (second !== '전체 삭제') return toast('확인 문구가 일치하지 않아 삭제를 취소했습니다.');
+      purge.disabled = true;
+      purge.textContent = '전체 삭제 중…';
+      const result = await adminManageOrders({ action: 'purge_all_catalog' });
+      if (result.error || !result.data?.success) {
+        console.error('[purge catalog]', result.error || result.data);
+        toast('전체 삭제에 실패했습니다. 관리자 로그를 확인해 주세요.', 8000);
+        purge.disabled = false;
+        purge.textContent = '등록 자료·주문 기록 전체 삭제';
+        return;
+      }
+      toast(
+        '삭제 완료: 자료 ' + result.data.deleted_products + '개 · PDF ' +
+        result.data.deleted_files + '개 · 주문 ' + result.data.deleted_orders +
+        '건 · 다운로드 권한 ' + result.data.deleted_entitlements + '개',
+        9000
+      );
+      await loadProducts();
+      await renderAdminDialog();
+    });
+    wrap.append(purge);
   }
   if (!items.length) wrap.append(make('p', '', '등록된 상품이 없습니다.'));
   for (const product of items) {
